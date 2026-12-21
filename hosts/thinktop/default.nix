@@ -7,10 +7,10 @@
     ../user.nix # you + Home Manager
     ../services.nix # network, sound, keyboard, USB drives
     # Apps + external modules
-    ../../modules/browsers.nix
-    ../../modules/theme.nix
-    ../../modules/mango.nix
-    ../../secrets/backup.nix # agenix, restic, syncthing
+    # ../../modules/browsers.nix
+    # ../../modules/theme.nix
+    # ../../modules/mango.nix
+    # ../../secrets/backup.nix # agenix, restic, syncthing
   ];
 
   networking.hostName = hostname;
