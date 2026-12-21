@@ -15,15 +15,16 @@
 
   networking.hostName = hostname;
 
-  # Monitors for Mango. PLACEHOLDER: get the names with `wlr-randr`;
-  # without a rule each screen uses its preferred mode.
-  home-manager.sharedModules = [
-    {
-      wayland.windowManager.mango.settings.monitor_rule = [
-        # "name:^DP-1$,width:2560,height:1440,refresh:144,scale:1"
-      ];
-    }
-  ];
+  # Monitors for Mango (only works with ../../modules/mango.nix imported).
+  # Get the names with `wlr-randr`; without a rule each screen uses its
+  # preferred mode.
+  # home-manager.sharedModules = [
+  #   {
+  #     wayland.windowManager.mango.settings.monitor_rule = [
+  #       "name:^DP-1$,width:2560,height:1440,refresh:144,scale:1"
+  #     ];
+  #   }
+  # ];
 
   # Desktop bits (examples, enable as needed)
   # hardware.graphics.enable = true;
