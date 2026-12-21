@@ -1,0 +1,123 @@
+# Data that leaves this machine, and the secrets it needs:
+#   agenix: decrypts secrets/*.age at boot (restic password, AWS keys, ...)
+#   1. backup: nightly restic backup to S3 (replaces resticprofile + its
+#      systemd units). Runs as root at 22:00; `sudo restic-default snapshots`
+#      etc. for manual use. Turns itself on once both secrets exist (README):
+#        secrets/restic-password.age  the repository password (one line)
+#        secrets/restic-aws.age       AWS_ACCESS_KEY_ID=...
+#                                     AWS_SECRET_ACCESS_KEY=...
+#   2. syncthing: keeps folders in sync between the thinkpad and the thinktop
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+let
+  enabled =
+    builtins.pathExists ./restic-password.age
+    && builtins.pathExists ./restic-aws.age;
+in
+{
+  imports = [ inputs.agenix.nixosModules.default ];
+
+  # Packages: agenix (below) + restic, syncthing (services.*)
+
+  config = lib.mkMerge [
+    # agenix: decrypts secrets/*.age at boot with this host's SSH key (see README).
+    {
+      environment.systemPackages = [
+        inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ];
+      age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+      # Another secret: age.secrets.<name>.file = ./<name>.age;
+    }
+
+    # 1. Backup
+    (lib.mkIf enabled {
+      age.secrets.restic-password.file = ./restic-password.age;
+      age.secrets.restic-aws.file = ./restic-aws.age;
+
+      services.restic.backups.default = {
+        repository = "s3:s3.amazonaws.com/andriberger.de";
+        passwordFile = config.age.secrets.restic-password.path;
+        environmentFile = config.age.secrets.restic-aws.path;
+        initialize = false; # repo already exists
+
+        paths = [
+          "/home/admin-0"
+          # From your old machine (other users / old home), add back if they exist:
+          # "/home/admin" "/home/admin-1" "/home/admin-2" "/home/blinux-3"
+        ];
+        exclude = [
+          "/home/admin-0/_java-00"
+          "/home/admin-0/_java-01"
+          "**/google-chrome"
+          "**/node_modules"
+          "**/__pycache__"
+          "**/.ruff_cache"
+          "**/.cache"
+          "**/.venv"
+        ];
+        extraBackupArgs = [
+          "--verbose"
+          "--skip-if-unchanged"
+          "--exclude-caches"
+          "--tag scripted"
+        ];
+
+        # Retention: forget + prune after each backup, only this job's snapshots.
+        pruneOpts = [
+          "--tag scripted"
+          "--keep-daily 7"
+          "--keep-weekly 4"
+          "--keep-monthly 6"
+          "--keep-yearly 1"
+        ];
+
+        timerConfig = {
+          OnCalendar = "22:00";
+          Persistent = true; # catch up if the machine was off
+        };
+        progressFps = 1;
+      };
+
+      systemd.services.restic-backups-default = {
+        environment.AWS_DEFAULT_REGION = "eu-central-1";
+        # restic exit 3 = some files unreadable but snapshot created: count as success.
+        serviceConfig.SuccessExitStatus = 3;
+      };
+    })
+
+    # 2. Syncthing, runs as your user. Web UI: http://127.0.0.1:8384 (this machine only,
+    # so no GUI password needed; if you ever expose it, use guiPasswordFile + agenix).
+    # Devices and folders are set here and on every rebuild override GUI changes,
+    # so both machines stay identical. Device IDs are not secret: get each one with
+    # `syncthing --device-id` (or in the web UI), fill them in and uncomment.
+    {
+      services.syncthing = {
+        enable = true;
+        user = "admin-0"; # same user as in hosts/user.nix
+        dataDir = "/home/admin-0";
+        configDir = "/home/admin-0/.config/syncthing";
+        openDefaultPorts = true; # 22000 TCP/UDP for syncing, 21027 UDP for discovery
+        overrideDevices = true;
+        overrideFolders = true;
+        settings = {
+          options.urAccepted = -1; # no usage reporting
+          devices = {
+            # thinkpad.id = "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX";
+            # thinktop.id = "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX";
+          };
+          folders = {
+            # documents = {
+            #   path = "/home/admin-0/Documents";
+            #   devices = [ "thinkpad" "thinktop" ];
+            # };
+          };
+        };
+      };
+    }
+  ];
+}

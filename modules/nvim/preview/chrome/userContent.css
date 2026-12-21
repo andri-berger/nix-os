@@ -1,0 +1,14 @@
+/* Styling for the Typst preview page (tinymist on 127.0.0.1). Edit freely. */
+@-moz-document url-prefix("http://127.0.0.1:") {
+  /* The preview sets its grey background via this variable */
+  html { --typst-preview-background-color: #1e1e1e !important; }
+  /* Start size: pages fill 70% of the window width (centered) instead of 100%.
+     Change the % to taste; zoom with Ctrl = / Ctrl - still works on top. */
+  #typst-container-main { width: 70% !important; margin: 0 auto !important; }
+  /* no blue "ripple" bubble at the jump target after scrolling to the cursor */
+  .typst-jump-ripple { display: none !important; }
+  /* no mouse pointer over the preview (it is driven from Neovim) */
+  * { cursor: none !important; }
+  /* thin, dark scrollbars like Chrome */
+  * { scrollbar-width: thin; scrollbar-color: #555 transparent; }
+}

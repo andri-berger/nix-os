@@ -1,0 +1,99 @@
+# Shell + core command-line tools (plain CLI: no TUI, GUI or web). Home Manager
+# module, imported from hosts/user.nix.
+{ config, pkgs, ... }:
+{
+  # Packages: fd, typst (below) + zsh, starship, git, ripgrep, bat, eza, zoxide,
+  # fzf (programs.*)
+  home.packages = with pkgs; [
+    fd # fast find (also used by fzf below)
+    typst # typesetting
+  ];
+
+  # Shell: zsh (your login shell, set in hosts/user.nix). fzf, zoxide, eza and
+  # starship hook into it on their own.
+  programs.zsh = {
+    enable = true;
+    dotDir = "${config.xdg.configHome}/zsh"; # keep ~ tidy: ~/.config/zsh
+    autosuggestion.enable = true; # grey suggestion from history, accept with →
+    syntaxHighlighting.enable = true; # commands turn red/green while typing
+    autocd = true; # type a folder name to cd into it
+    history = {
+      size = 100000;
+      ignoreAllDups = true; # keep only the newest copy of a command
+      extended = true; # store timestamps
+      # shared between open terminals and ignoring " "-prefixed commands: default
+    };
+    shellAliases = {
+      # cat = "bat";
+    };
+  };
+
+  # Prompt: starship (fast, shows git branch/status, exit code, durations).
+  # Settings land in ~/.config/starship.toml; colours come from Stylix.
+  programs.starship = {
+    enable = true;
+    settings = {
+      add_newline = false;
+      # command_duration.min_time = 2000;
+    };
+  };
+
+  # git: your identity + defaults. Writes ~/.config/git/config
+  programs.git = {
+    enable = true;
+    settings = {
+      user.name = "Your Name"; # PLACEHOLDER
+      user.email = "you@example.com"; # PLACEHOLDER (public repo: consider your GitHub noreply address)
+      init.defaultBranch = "main";
+      pull.rebase = true;
+    };
+  };
+
+  # ripgrep: fast grep (`rg`). Writes ~/.config/ripgrep/ripgreprc
+  programs.ripgrep = {
+    enable = true;
+    arguments = [
+      # "--smart-case"
+      # "--hidden"
+      # "--glob=!.git/*"
+    ];
+  };
+
+  # bat: cat with syntax highlighting. Writes ~/.config/bat/config
+  programs.bat = {
+    enable = true;
+    config = {
+      wrap = "auto";
+      paging = "never";
+      color = "always";
+      decorations = "always";
+      italic-text = "always";
+      style = "full";
+    };
+  };
+
+  # eza: modern ls; also aliases ls/ll/la to eza
+  programs.eza = {
+    enable = true;
+    git = true;
+    icons = "auto";
+    extraOptions = [
+      # "--group-directories-first"
+      # "--header"
+    ];
+  };
+
+  # zoxide: `z <dir>` jumps to frequent folders
+  programs.zoxide = {
+    enable = true;
+    options = [
+      # "--cmd cd" # use `cd` instead of `z`
+    ];
+  };
+
+  # Fuzzy finder: Ctrl-R history, Ctrl-T files, Alt-C directories.
+  programs.fzf = {
+    enable = true;
+    defaultCommand = "fd --type f --hidden --exclude .git";
+  };
+}

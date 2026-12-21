@@ -1,0 +1,16 @@
+result
+result-*
+
+# Public repo: never commit plaintext secrets or private keys.
+# In secrets/ only the recipients list, backup.nix and age-encrypted files are allowed.
+secrets/*
+!secrets/secrets.nix
+!secrets/backup.nix
+!secrets/*.age
+*.key
+id_ed25519
+id_rsa
+.env
+
+# Raw configs copied from the old machine (contains a plaintext password).
+_config/

@@ -1,0 +1,16 @@
+local map = vim.keymap.set
+vim.cmd("packadd nvim.undotree")
+
+map("n", "U", "<C-r>")
+map("i", "<C-u>", "<C-g>u<C-u>")
+map("i", "<C-w>", "<C-g>u<C-w>")
+map("x", "<A-j>", ":m '>+1<cr>gv")
+map("x", "<A-k>", ":m '<-2<cr>gv")
+map("n", "<A-j>", "<cmd>m .+1<cr>")
+map("n", "<A-k>", "<cmd>m .-2<cr>")
+map('n', '<Esc>', '<cmd>nohlsearch<CR>')
+map("n", "<leader>u", require("undotree").open)
+map('n', 'S', 'i<CR><Esc>', { desc = 'Split line at cursor' })
+map("t", "<Esc>", "<C-\\><C-n>", { desc = "terminal: to normal mode" })
+map("n", "<leader>z", function() Snacks.dim.enable() end, { desc = "Dim: on" })
+map("n", "<leader>Z", function() Snacks.dim.disable() end, { desc = "Dim: off" })
