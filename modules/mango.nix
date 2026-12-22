@@ -197,6 +197,17 @@ in
                 "SUPER,x,spawn,firefox"
                 "SUPER,c,spawn,chromium"
                 "SUPER,v,spawn,tor-browser"
+
+                # Monitors: focus the left/right screen, or move the window there
+                # (it lands on that screen's current workspace)
+                "SUPER,g,focusmon,left"
+                "SUPER,h,focusmon,right"
+                "SUPER+SHIFT,g,tagmon,left"
+                "SUPER+SHIFT,h,tagmon,right"
+
+                # Volume (when the keyboard has no volume keys)
+                "SUPER,Up,spawn,wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
+                "SUPER,Down,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
               ]
               ++ tagBinds; # workspaces 1-10, see top of file
 
