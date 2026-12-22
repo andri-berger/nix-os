@@ -24,6 +24,11 @@
       ];
     }
   ];
+  
+  boot.kernelParams = [
+    "video=HDMI-A-1:1920x1200@60"
+    "video=HDMI-A-2:1920x1200@60"
+  ];
 
   # Workspaces 1-5 on the left screen, 6-10 on the right (Super+1..0).
   mango.workspaces = {
