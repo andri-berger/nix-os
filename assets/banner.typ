@@ -1,6 +1,6 @@
-// Titelbild für die README. Neu setzen mit:
+// Title image for the README. Rebuild with:
 //   typst compile --root . --ppi 150 assets/banner.typ assets/banner.png
-// Schriften: Inter, JetBrains Mono.
+// Fonts: Inter, JetBrains Mono.
 
 #let schwarz = rgb("#151515")
 #let papier  = rgb("#F7F4EC")
@@ -17,7 +17,7 @@
 #set text(font: "Inter", fill: schwarz)
 #let mono = "JetBrains Mono"
 
-// Kasten mit zentriertem Text
+// Box with centred text
 #let kasten(x, y, b, h, inhalt, fill: schwarz, stroke: none, farbe: white, groesse: 11pt) = place(
   top + left, dx: x, dy: y,
   block(width: b, height: h, fill: fill, stroke: stroke, align(center + horizon,
@@ -26,35 +26,35 @@
 #let linie(x1, y1, x2, y2) = place(top + left,
   line(start: (x1, y1), end: (x2, y2), stroke: 1.4pt + schwarz))
 
-// ─── Spektrumsbalken ──────────────────────────────────────────────────
+// ─── Spectrum bar ─────────────────────────────────────────────────────
 #place(top + left, dx: 16mm, dy: 14mm, grid(
   columns: (368mm / 10,) * 10,
   ..regenbogen.map(c => rect(width: 100%, height: 3mm, fill: c)),
 ))
 
-// ─── Links: Titel ─────────────────────────────────────────────────────
+// ─── Left: title ──────────────────────────────────────────────────────
 #place(top + left, dx: 16mm, dy: 25mm,
-  text(size: 8pt, weight: "bold", tracking: 0.24em)[FLAKE · HOME MANAGER · DEKLARATIV])
+  text(size: 8pt, weight: "bold", tracking: 0.24em)[FLAKE · HOME MANAGER · DECLARATIVE])
 
 #place(top + left, dx: 15mm, dy: 34mm,
   text(size: 70pt, weight: 900, tracking: -0.02em)[NIXOS])
 #place(top + left, dx: 16mm, dy: 66mm, block(width: 150mm, {
   set par(leading: 0.55em)
-  text(size: 14pt, weight: "medium")[Die ganze Maschine als Beschreibung —\ reproduzierbar auf jedem Rechner.]
+  text(size: 14pt, weight: "medium")[The whole machine as a description —\ reproducible on every computer.]
 }))
 
 // Hosts
 #kasten(16mm, 89mm, 34mm, 10mm, "thinkpad", groesse: 10pt)
 #kasten(53mm, 89mm, 34mm, 10mm, "thinktop", groesse: 10pt)
 #place(top + left, dx: 91mm, dy: 89mm, block(height: 10mm, align(horizon,
-  text(size: 9pt, fill: grau)[zwei Hosts, eine Konfiguration])))
+  text(size: 9pt, fill: grau)[two hosts, one configuration])))
 
-// Fußzeile
+// Footer
 #place(top + left, dx: 16mm, dy: 89mm + 34mm, line(length: 150mm, stroke: 1.2pt + schwarz))
 #place(top + left, dx: 16mm, dy: 134mm,
   text(font: mono, size: 8.5pt)[nixos-26.11 · home-manager · stylix · agenix · mango])
 
-// ─── Rechts: Aufbau des Repositorys ──────────────────────────────────
+// ─── Right: repository layout ────────────────────────────────────────
 #let x0 = 190mm
 #let mitte = 287.5mm
 
@@ -64,7 +64,7 @@
 #linie(x0 + 30mm, 51mm, x0 + 165mm, 51mm)
 #for x in (x0 + 30mm, mitte, x0 + 165mm) { linie(x, 51mm, x, 59mm) }
 
-// Hosts und gemeinsame Teile
+// Hosts and shared parts
 #kasten(x0, 59mm, 60mm, 13mm, "hosts/thinkpad", fill: none, stroke: 1.4pt + schwarz, farbe: schwarz, groesse: 9.5pt)
 #kasten(mitte - 32.5mm, 59mm, 65mm, 13mm, "default · user · services", fill: hell, farbe: schwarz, groesse: 9pt)
 #kasten(x0 + 135mm, 59mm, 60mm, 13mm, "hosts/thinktop", fill: none, stroke: 1.4pt + schwarz, farbe: schwarz, groesse: 9.5pt)
@@ -73,7 +73,7 @@
 #place(top + left, dx: x0, dy: 82.5mm,
   text(size: 7pt, weight: "bold", tracking: 0.2em, fill: grau)[MODULES/ · SECRETS/])
 
-// Module als Farbfelder aus dem Spektrum
+// Modules as colour fields from the spectrum
 #let module = ("theme", "mango", "cli", "viewers", "yazi", "neovim", "browsers", "backup")
 #let b = 45mm
 #let abstand = (195mm - 4 * b) / 3
@@ -84,7 +84,7 @@
   kasten(x, y, b, 15mm, name, fill: c, farbe: auf(c), groesse: 10pt)
 }
 
-// Grundformen als Signatur
+// Basic shapes as signature
 #place(top + left, dx: x0, dy: 134.6mm, grid(columns: 3, column-gutter: 4pt, align: horizon,
   square(size: 6pt, fill: schwarz), circle(radius: 3pt, fill: hell),
   polygon(fill: grau, (0pt, 6pt), (3pt, 0pt), (6pt, 6pt))))
