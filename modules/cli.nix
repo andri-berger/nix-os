@@ -2,10 +2,11 @@
 # module, imported from hosts/user.nix.
 { config, pkgs, ... }:
 {
-  # Packages: fd, typst (below) + zsh, starship, git, ripgrep, bat, eza, zoxide,
-  # fzf (programs.*)
+  # Packages: fd, gh, typst (below) + zsh, starship, git, ripgrep, bat, eza,
+  # zoxide, fzf (programs.*)
   home.packages = with pkgs; [
     fd # fast find (also used by fzf below)
+    gh # GitHub CLI (login for git push, see programs.git)
     typst # typesetting
   ];
 
@@ -44,10 +45,18 @@
   programs.git = {
     enable = true;
     settings = {
-      user.name = "Your Name"; # PLACEHOLDER
-      user.email = "you@example.com"; # PLACEHOLDER (public repo: consider your GitHub noreply address)
+      user.name = "Andri Berger";
+      user.email = "211067859+andri-berger@users.noreply.github.com"; # GitHub noreply (repo is public)
       init.defaultBranch = "main";
       pull.rebase = true;
+      rebase.autoStash = true; # pull works with uncommitted changes
+      # Passwords for github.com come from the GitHub CLI: after a one-time
+      # `gh auth login`, git push just works. (Not programs.gh: it makes
+      # ~/.config/gh read-only, and then gh can't save the login.)
+      credential."https://github.com".helper = [
+        ""
+        "${pkgs.gh}/bin/gh auth git-credential"
+      ];
     };
   };
 
