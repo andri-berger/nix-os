@@ -3,20 +3,26 @@
 # an external module or app lives in modules/. Imported by hosts/<name>/default.nix.
 { inputs, ... }:
 let
-  # PLACEHOLDER: this repo on GitHub (the machine updates from what is pushed there).
-  repo = "github:YOUR-USER/YOUR-REPO";
+  # This repo on GitHub (the machine updates from what is pushed there).
+  repo = "github:andri-berger/nixOs";
 in
 {
   # Packages: git (programs.git, below); the rest come from the modules
 
+
+
   # Same bootloader on every host (UEFI + systemd-boot).
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  # Show at most 10 old generations in the boot menu, so /boot doesn't fill up.
+  boot.loader.systemd-boot.configurationLimit = 10;
 
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     trusted-users = [ "@wheel" ];
   };
+
+  console.keyMap = "sg";
 
   # Pin the flake's nixpkgs for `nix shell nixpkgs#...` and legacy <nixpkgs>.
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
@@ -33,8 +39,6 @@ in
   # Deduplicate the Nix store weekly (cheaper than doing it on every build).
   nix.optimise.automatic = true;
 
-  # Show at most 10 old generations in the boot menu, so /boot doesn't fill up.
-  boot.loader.systemd-boot.configurationLimit = 10;
 
   # Automatic upgrade, daily: builds this host's config from GitHub, with the
   # newest nixpkgs of the 26.11 branch (security fixes). flake.lock in the repo
@@ -59,10 +63,11 @@ in
   services.journald.settings.Journal.SystemMaxUse = "500M"; # cap the log size on disk
   systemd.settings.Manager.DefaultTimeoutStopSec = "15s"; # don't wait 90s on a hanging service at shutdown
 
-  time.timeZone = "Europe/Berlin"; # adjust
-  i18n.defaultLocale = "en_US.UTF-8";
+  time.timeZone = "Europe/Zurich";
+  i18n.defaultLocale = "de_CH.UTF-8";
 
   # System-wide git, so root and a fresh machine (before Home Manager runs)
   # can clone and pull this flake. Personal git settings live in modules/cli.nix.
   programs.git.enable = true;
 }
+

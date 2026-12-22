@@ -23,7 +23,7 @@ secrets/                  agenix: secrets.nix (public keys) + *.age (encrypted)
 
 ## Install a new machine
 
-1. Install NixOS with the graphical installer (Calamares): UEFI, user `admin-0`,
+1. Install NixOS with the graphical installer (Calamares): UEFI, user `andriberger`,
    hostname `thinkpad` or `thinktop`. Reboot into it.
 2. Clone this repo and take over the generated hardware config:
    ```sh
@@ -90,7 +90,7 @@ Then rebuild. It runs daily at 22:00 (`systemctl status restic-backups-default`)
 Manual use (`restic-default` already knows repo, password and keys):
 ```sh
 sudo restic-default snapshots
-sudo restic-default restore latest --target /tmp/recovered --include /home/admin-0
+sudo restic-default restore latest --target /tmp/recovered --include /home/andriberger
 ```
 
 ## Automatic updates

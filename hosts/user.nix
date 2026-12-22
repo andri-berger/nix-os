@@ -1,7 +1,7 @@
 # Your user, the same on every host: system account + Home Manager.
 { inputs, pkgs, ... }:
 let
-  username = "admin-0";
+  username = "andriberger";
 in
 {
   imports = [ inputs.home-manager.nixosModules.home-manager ];
@@ -10,6 +10,7 @@ in
   programs.zsh.enable = true; # system part: /etc/shells, completions for system tools
 
   users.users.${username} = {
+    description = "Andri Berger";
     isNormalUser = true;
     shell = pkgs.zsh;
     extraGroups = [

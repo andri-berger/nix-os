@@ -46,13 +46,13 @@ in
         initialize = false; # repo already exists
 
         paths = [
-          "/home/admin-0"
+          "/home/andriberger"
           # From your old machine (other users / old home), add back if they exist:
           # "/home/admin" "/home/admin-1" "/home/admin-2" "/home/blinux-3"
         ];
         exclude = [
-          "/home/admin-0/_java-00"
-          "/home/admin-0/_java-01"
+          "/home/andriberger/_java-00"
+          "/home/andriberger/_java-01"
           "**/google-chrome"
           "**/node_modules"
           "**/__pycache__"
@@ -98,9 +98,9 @@ in
     {
       services.syncthing = {
         enable = true;
-        user = "admin-0"; # same user as in hosts/user.nix
-        dataDir = "/home/admin-0";
-        configDir = "/home/admin-0/.config/syncthing";
+        user = "andriberger"; # same user as in hosts/user.nix
+        dataDir = "/home/andriberger";
+        configDir = "/home/andriberger/.config/syncthing";
         openDefaultPorts = true; # 22000 TCP/UDP for syncing, 21027 UDP for discovery
         overrideDevices = true;
         overrideFolders = true;
@@ -112,7 +112,7 @@ in
           };
           folders = {
             # documents = {
-            #   path = "/home/admin-0/Documents";
+            #   path = "/home/andriberger/Documents";
             #   devices = [ "thinkpad" "thinktop" ];
             # };
           };

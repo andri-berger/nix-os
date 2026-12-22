@@ -9,8 +9,8 @@
 # inside LUKS). No swap partition. THE WHOLE DISK IS ERASED.
 set -euo pipefail
 
-REPO="https://github.com/YOUR-USER/YOUR-REPO.git" # PLACEHOLDER: this repo
-USER_NAME="admin-0"                                 # same as hosts/user.nix
+REPO="https://github.com/andri-berger/nixOs.git" # this repo
+USER_NAME="andriberger"                             # same as hosts/user.nix
 
 HOST="${1:?usage: install.sh <host> <disk> [--luks]}"
 DISK="${2:?usage: install.sh <host> <disk> [--luks]}"
