@@ -17,7 +17,6 @@ in
       "wheel" # sudo
       "networkmanager"
     ];
-    initialPassword = "changeme";
     # openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAA..." ];
   };
 

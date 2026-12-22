@@ -9,7 +9,7 @@ in
 {
   # Packages: git (programs.git, below); the rest come from the modules
 
-
+  security.sudo.extraConfig = "Defaults timestamp_timeout=30";
 
   # Same bootloader on every host (UEFI + systemd-boot).
   boot.loader.systemd-boot.enable = true;
