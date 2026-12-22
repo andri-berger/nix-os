@@ -17,13 +17,14 @@
   # Monitors for Mango (only works with ../../modules/mango.nix imported).
   # Get the names with `wlr-randr`; without a rule each screen uses its
   # preferred mode.
-  # home-manager.sharedModules = [
-  #   {
-  #     wayland.windowManager.mango.settings.monitor_rule = [
-  #       "name:^DP-1$,width:2560,height:1440,refresh:144,scale:1"
-  #     ];
-  #   }
-  # ];
+  home-manager.sharedModules = [
+    {
+      wayland.windowManager.mango.settings.monitor_rule = [
+        "name:^HDMI-A-[12]$,width:1920,height:1080,refresh:60,scale:1.33"
+      ];
+    }
+  ];
+
 
   # Desktop bits (examples, enable as needed)
   # hardware.graphics.enable = true;

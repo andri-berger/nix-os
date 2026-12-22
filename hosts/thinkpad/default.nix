@@ -3,14 +3,13 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../default.nix # NixOS internals
-    ../user.nix # you + Home Manager
-    ../services.nix # network, sound, keyboard, USB drives
-    # Apps + external modules
+    ../default.nix
+    ../user.nix
+    ../services.nix
     ../../modules/browsers.nix
     ../../modules/theme.nix
     ../../modules/mango.nix
-    ../../secrets/backup.nix # agenix, restic, syncthing
+    ../../secrets/backup.nix
   ];
 
   networking.hostName = hostname;
