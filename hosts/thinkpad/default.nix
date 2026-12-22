@@ -53,6 +53,15 @@
 
   # Low-battery warning: every 2 min while logged in, a notification (shown by
   # mako, stays until dismissed) when the battery is at 10% or less and discharging.
+  # Workspaces: each screen has its own 1-10 (Mango default). Your old Hyprland
+  # split pinned 1-6 to the laptop and 7-10 to the dock, but the dock's names
+  # change (DP-9..13). To pin anyway, after checking the names with `wlr-randr`:
+  # mango.workspaces = {
+  #   eDP-1 = [ 1 2 3 4 5 6 ];
+  #   DP-12 = [ 7 8 ];
+  #   DP-13 = [ 9 10 ];
+  # };
+
   home-manager.sharedModules = [
     # Monitors for Mango: built-in screen + your dock's screens
     # (position is automatic when x/y are left out)

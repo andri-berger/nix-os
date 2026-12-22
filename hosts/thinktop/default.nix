@@ -1,5 +1,5 @@
 # thinktop: stationary desktop PC.
-{ hostname, ... }:
+{ hostname, lib, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -25,6 +25,11 @@
     }
   ];
 
+  # Workspaces 1-5 on the left screen, 6-10 on the right (Super+1..0).
+  mango.workspaces = {
+    HDMI-A-1 = lib.range 1 5;
+    HDMI-A-2 = lib.range 6 10;
+  };
 
   # Desktop bits (examples, enable as needed)
   # hardware.graphics.enable = true;
