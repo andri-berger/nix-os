@@ -107,8 +107,8 @@ in
         settings = {
           options.urAccepted = -1; # no usage reporting
           devices = {
-            # thinkpad.id = "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX";
-            # thinktop.id = "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX";
+            thinkpad.id = "XVHE5V4E-WG7SHVF-44X3373-FL6WUHQ-XAZFORF-D3V3CNY-Y6MREAF-SWDGFAC";
+            thinktop.id = "XVHE5V4E-WG7SHVF-44X3373-FL6WUHQ-XAZFORF-D3V3CNY-Y6MREAF-SWDGFAC";
           };
           folders = {
             # documents = {
