@@ -1,5 +1,7 @@
 # NixOS configuration
 
+![Repository layout: flake.nix, two hosts, shared modules](assets/banner.png)
+
 ```
 flake.nix                 inputs (nixpkgs, home-manager, agenix, stylix, mango) + hosts
 install.sh                install a host from the ISO without Calamares (see below)
@@ -124,3 +126,7 @@ is applied. To update all inputs and pin them: `nix flake update`, test, commit,
 - Format: `nix fmt`
 - Rename your user: change `username` in `hosts/user.nix`
 - Add a host: create `hosts/<name>/` (importing `../default.nix` and the modules it needs, like the others), add `<name> = mkHost "<name>";` in `flake.nix`
+
+## License
+
+[MIT](LICENSE). Code ported from other projects keeps its original license and notice.
