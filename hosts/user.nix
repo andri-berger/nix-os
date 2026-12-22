@@ -16,8 +16,7 @@ in
       "wheel" # sudo
       "networkmanager"
     ];
-    # On a fresh install, set a first password (change it with `passwd`):
-    # initialPassword = "changeme";
+    initialPassword = "changeme";
     # openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAA..." ];
   };
 
