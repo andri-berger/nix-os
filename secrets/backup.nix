@@ -6,18 +6,24 @@
 #        secrets/restic-password.age  the repository password (one line)
 #        secrets/restic-aws.age       AWS_ACCESS_KEY_ID=...
 #                                     AWS_SECRET_ACCESS_KEY=...
-#   2. syncthing: keeps folders in sync between the thinkpad and the thinktop
+#   2. syncthing: keeps folders in sync between the thinkpad and the thinktop.
+#      Keeps this machine's device ID across reinstalls once these exist (README):
+#        secrets/syncthing-<host>-cert.age  ~/.config/syncthing/cert.pem
+#        secrets/syncthing-<host>-key.age   ~/.config/syncthing/key.pem
 {
   config,
   lib,
   pkgs,
   inputs,
+  hostname,
   ...
 }:
 let
-  enabled =
-    builtins.pathExists ./restic-password.age
-    && builtins.pathExists ./restic-aws.age;
+  enabled = builtins.pathExists ./restic-password.age && builtins.pathExists ./restic-aws.age;
+  # Per host: each machine needs its own Syncthing identity.
+  stCert = ./. + "/syncthing-${hostname}-cert.age";
+  stKey = ./. + "/syncthing-${hostname}-key.age";
+  stIdentity = builtins.pathExists stCert && builtins.pathExists stKey;
 in
 {
   imports = [ inputs.agenix.nixosModules.default ];
@@ -119,5 +125,15 @@ in
         };
       };
     }
+
+    # Syncthing identity from agenix (copied into configDir when Syncthing starts)
+    (lib.mkIf stIdentity {
+      age.secrets.syncthing-cert.file = stCert;
+      age.secrets.syncthing-key.file = stKey;
+      services.syncthing = {
+        cert = config.age.secrets.syncthing-cert.path;
+        key = config.age.secrets.syncthing-key.path;
+      };
+    })
   ];
 }

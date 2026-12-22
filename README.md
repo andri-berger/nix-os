@@ -93,6 +93,25 @@ sudo restic-default snapshots
 sudo restic-default restore latest --target /tmp/recovered --include /home/andriberger
 ```
 
+## Syncthing device ID (keep it across reinstalls)
+
+The ID comes from `~/.config/syncthing/{cert,key}.pem`. Store them once per host as
+secrets, and every fresh install of that host gets the same ID back. In
+`secrets/secrets.nix` (only that host + you, never another host):
+```nix
+"syncthing-thinktop-cert.age".publicKeys = [ andriberger thinktop ];
+"syncthing-thinktop-key.age".publicKeys = [ andriberger thinktop ];
+```
+Then, on that machine:
+```sh
+cd ~/__nixos__/secrets
+agenix -e syncthing-thinktop-cert.age < ~/.config/syncthing/cert.pem
+agenix -e syncthing-thinktop-key.age  < ~/.config/syncthing/key.pem
+git add syncthing-thinktop-*.age && sudo nixos-rebuild switch --flake ..#thinktop
+```
+`secrets/backup.nix` uses them as soon as both files exist. After a reinstall, restore
+`/etc/ssh/ssh_host_ed25519_key` (from your password manager) before the first rebuild.
+
 ## Automatic updates
 
 `hosts/default.nix` upgrades every machine daily from the repo on GitHub
