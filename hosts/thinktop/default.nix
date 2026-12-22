@@ -3,11 +3,10 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../default.nix # NixOS internals
-    ../user.nix # you + Home Manager
-    ../services.nix # network, sound, keyboard, USB drives
-    # Apps + external modules
-    # ../../modules/browsers.nix
+    ../default.nix
+    ../user.nix
+    ../services.nix
+    ../../modules/browsers.nix
     # ../../modules/theme.nix
     # ../../modules/mango.nix
     # ../../secrets/backup.nix # agenix, restic, syncthing
