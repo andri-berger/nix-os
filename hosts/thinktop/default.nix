@@ -7,7 +7,7 @@
     ../user.nix
     ../services.nix
     ../../modules/browsers.nix
-    # ../../modules/theme.nix
+    ../../modules/theme.nix
     ../../modules/mango.nix
     # ../../secrets/backup.nix # agenix, restic, syncthing
   ];
