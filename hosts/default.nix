@@ -9,6 +9,9 @@ in
 {
   # Packages: git (programs.git, below); the rest come from the modules
 
+
+  services.openssh.enable = true;
+  hardware.graphics.enable = true;
   security.sudo.extraConfig = "Defaults timestamp_timeout=30";
 
   # Same bootloader on every host (UEFI + systemd-boot).

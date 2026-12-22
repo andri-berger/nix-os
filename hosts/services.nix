@@ -1,15 +1,9 @@
-# System services shared by every host: network, sound, keyboard, USB drives.
 { pkgs, ... }:
 {
-  # Packages (all via services.*): networkmanager, pipewire, keyd, udisks2,
-  # and per user (Home Manager) udiskie
 
-  # Network: NetworkManager (Wi-Fi, VPNs; `nmtui` or your desktop's applet).
   networking.networkmanager.enable = true;
-
-  # Sound: PipeWire, also serving PulseAudio and ALSA apps.
   services.pulseaudio.enable = false;
-  security.rtkit.enable = true; # realtime priority for audio
+  security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -17,7 +11,6 @@
     pulse.enable = true;
   };
 
-  # Keyboard remapping (keyd), for all keyboards
   services.keyd = {
     enable = true;
     keyboards.default = {
@@ -36,14 +29,9 @@
           l = "right";
         };
       };
-      # Alternative layout from your old default_1.conf:
-      #   main: leftcontrol = capslock; capslock = overload(control, esc);
-      #         leftmeta = rightalt; rightalt = overload(nav, leftmeta)
-      #   layer "nav:M" (nav with Meta held): h/j/k/l = left/down/up/right
     };
   };
 
-  # USB drives: udisks2 does the mounting, udiskie (per user) automates it.
   services.udisks2.enable = true;
   home-manager.sharedModules = [
     {
