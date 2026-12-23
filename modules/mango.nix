@@ -13,12 +13,9 @@
   ...
 }:
 let
-  # Super+1..5 show that tag on all monitors, Super+Alt+1..5 move the window
-  # there (on its own monitor) and all monitors follow. Last value 1 = synctag.
-  tagBinds = lib.concatMap (n: [
-    "SUPER,${toString n},view,${toString n},1"
-    "SUPER+ALT,${toString n},tag,${toString n},1"
-  ]) (lib.range 1 5);
+  # Super+1..5 show that tag on all monitors (last value 1 = synctag). No keys
+  # to move a window to another tag: each tag has its own fixed apps.
+  tagBinds = map (n: "SUPER,${toString n},view,${toString n},1") (lib.range 1 5);
 in
 {
   # Packages: grim, brightnessctl (below) + mango, greetd, tuigreet,
@@ -88,8 +85,8 @@ in
           settings = {
             # Monitors: per host, see hosts/<name>/default.nix
 
-            # Workspaces -> tags (1-5 on every monitor, plus 10 for KeePassXC)
-            tag_num = 10;
+            # Workspaces -> tags (1-5 on every monitor)
+            tag_num = 5;
             tag_rule = [ "id:*,layout_name:tile" ];
 
             # Input
@@ -130,18 +127,15 @@ in
             # Master layout: new windows go to the stack, 50/50 split
             new_is_master = 0;
             default_master_factor = 0.5;
-            circle_layout = "tile,right_tile,vertical_tile,center_tile";
 
             bind = [
               # System, mildest to most drastic. No idle timers: the machine
               # only locks, sleeps or turns off when you press one of these.
               "SUPER+SHIFT,1,spawn,swaylock" # lock (also Super+L)
               "SUPER+SHIFT,2,spawn,systemctl suspend" # sleep in RAM, wakes instantly
-              "SUPER+SHIFT,3,spawn,systemctl hybrid-sleep" # suspend + saved to disk
-              "SUPER+SHIFT,4,spawn,systemctl hibernate" # saved to disk, power off
-              "SUPER+SHIFT,5,quit" # log out (back to the login screen)
-              "SUPER+SHIFT,6,spawn,systemctl reboot"
-              "SUPER+SHIFT,7,spawn,systemctl poweroff"
+              "SUPER+SHIFT,3,spawn,systemctl hibernate" # saved to disk, power off
+              "SUPER+SHIFT,4,spawn,systemctl reboot"
+              "SUPER+SHIFT,5,spawn,systemctl poweroff"
 
               # Tools
               "SUPER+SHIFT,8,spawn_shell,~/.config/mango/scripts/notify.sh"
@@ -157,7 +151,6 @@ in
               "SUPER,b,spawn,makoctl mode -t do-not-disturb"
               "SUPER,q,killclient"
               "SUPER,w,togglemaximizescreen" # Hyprland: fullscreen, 1
-              "SUPER,r,switch_layout" # Hyprland: orientationnext
               "SUPER,d,focusstack,prev"
               "SUPER,f,focusstack,next"
 
@@ -170,14 +163,8 @@ in
               "SUPER,c,spawn,chromium"
               "SUPER,v,spawn,tor-browser"
 
-              # Monitors: move the window to the left/right screen (last value 1:
-              # it keeps its tag number). Super+A/S focus a screen by its name,
-              # see hosts/<name>/default.nix.
-              "SUPER+SHIFT,g,tagmon,left,1"
-              "SUPER+SHIFT,h,tagmon,right,1"
-
-              # KeePassXC, waiting on tag 10 (see secrets/backup.nix)
-              "SUPER,0,view,10,1"
+              # Monitors: Super+A/S focus the left/right screen, Super+E/R move the
+              # window there, see hosts/<name>/default.nix.
 
               # Volume (when the keyboard has no volume keys)
               "SUPER,Up,spawn,wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"

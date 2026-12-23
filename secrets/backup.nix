@@ -147,8 +147,8 @@ in
         (
           { config, ... }:
           {
-            # Starts with the session and opens quietly on tag 10, so the browser
-            # extension always finds it. Super+0 shows it (unlock, edit entries).
+            # Starts with the session and opens quietly on tag 5, so the browser
+            # extension always finds it. Super+5 shows it (unlock, edit entries).
             systemd.user.services.keepassxc = {
               Unit = {
                 Description = "KeePassXC (for the browser extension)";
@@ -162,7 +162,7 @@ in
               Install.WantedBy = [ "graphical-session.target" ];
             };
             wayland.windowManager.mango.settings.window_rule = [
-              "tags:10,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$"
+              "tags:5,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$"
             ];
 
             programs.keepassxc = {

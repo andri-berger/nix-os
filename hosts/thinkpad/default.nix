@@ -67,6 +67,9 @@
         bind = [
           "SUPER,a,focusmon,left"
           "SUPER,s,focusmon,right"
+          # Move the window there (1: it keeps its tag number)
+          "SUPER,e,tagmon,left,1"
+          "SUPER,r,tagmon,right,1"
         ];
       };
     }

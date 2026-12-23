@@ -25,6 +25,9 @@
         bind = [
           "SUPER,a,focusmon,^HDMI-A-1$" # left
           "SUPER,s,focusmon,^HDMI-A-2$" # right
+          # Move the window there (1: it keeps its tag number)
+          "SUPER,e,tagmon,^HDMI-A-1$,1" # left
+          "SUPER,r,tagmon,^HDMI-A-2$,1" # right
         ];
       };
     }
