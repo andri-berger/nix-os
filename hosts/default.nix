@@ -4,7 +4,7 @@
 { inputs, ... }:
 let
   # This repo on GitHub (the machine updates from what is pushed there).
-  repo = "github:andri-berger/nixOs";
+  repo = "github:andri-berger/nix-os";
 in
 {
   # Packages: git (programs.git, below); the rest come from the modules
@@ -43,19 +43,17 @@ in
   nix.optimise.automatic = true;
 
 
-  # Automatic upgrade, daily: builds this host's config from GitHub, with the
-  # newest nixpkgs of the 26.11 branch (security fixes). flake.lock in the repo
-  # is not touched; run `nix flake update` and push to update all inputs.
-  # No automatic reboot: a new kernel is used after your next reboot.
+  # Automatic upgrade, daily: builds this host's config from GitHub, exactly
+  # as pushed, with the versions in flake.lock (nothing floats). Updates of all
+  # inputs, nixpkgs included (security fixes!), only come with
+  # `nix flake update` + push, so do that regularly.
+  # operation = "boot": the new system becomes active at your next reboot, never
+  # in the running session; the previous one stays in the boot menu. No automatic reboot.
   system.autoUpgrade = {
     enable = true;
     flake = repo;
-    flags = [
-      "--override-input"
-      "nixpkgs"
-      "github:NixOS/nixpkgs/nixos-26.11"
-      "--no-write-lock-file"
-    ];
+    flags = [ "--no-write-lock-file" ];
+    operation = "boot";
     dates = "daily";
     randomizedDelaySec = "45min";
     persistent = true;
