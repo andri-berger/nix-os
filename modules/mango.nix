@@ -227,7 +227,10 @@ in
                 "SUPER,f,exchange_stack_client,next"
 
                 # Apps
-                "SUPER,y,spawn,ghostty"
+                # Ghostty: new window in the Home Manager service (started on demand
+                # via D-Bus), which `nixos-rebuild switch` reloads with the new config.
+                # A plain `ghostty` would start its own process that never gets reloaded.
+                "SUPER,y,spawn,ghostty +new-window"
                 "SUPER,x,spawn,firefox"
                 "SUPER,c,spawn,chromium"
                 "SUPER,v,spawn,tor-browser"

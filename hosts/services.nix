@@ -82,8 +82,9 @@ in
           program_options = {
             file_manager = "xdg-open"; # what "open" does
             # udiskie passes the folder as a separate argument; Ghostty wants
-            # --working-directory=<dir>, hence this tiny wrapper.
-            terminal = "${pkgs.writeShellScript "ghostty-in-dir" ''exec ghostty --working-directory="$1"''}";
+            # --working-directory=<dir>, hence this tiny wrapper. +new-window opens
+            # it in the Ghostty service, like Super+Y (see modules/mango.nix).
+            terminal = "${pkgs.writeShellScript "ghostty-in-dir" ''exec ghostty +new-window --working-directory="$1"''}";
           };
           # device_config = [
           #   { id_uuid = "XXXX-XXXX"; ignore = true; } # never touch this disk
