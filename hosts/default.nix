@@ -10,7 +10,8 @@ in
   # Packages: git (programs.git, below); the rest come from the modules
 
 
-  services.openssh.enable = true;
+  # No SSH server. The host key agenix decrypts with (/etc/ssh/ssh_host_ed25519_key)
+  # is created by install.sh, not by sshd, so it doesn't need one.
   hardware.graphics.enable = true;
   security.sudo.extraConfig = "Defaults timestamp_timeout=30";
 
