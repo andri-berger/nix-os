@@ -10,6 +10,9 @@
 #      Keeps this machine's device ID across reinstalls once these exist (README):
 #        secrets/syncthing-<host>-cert.age  ~/.config/syncthing/cert.pem
 #        secrets/syncthing-<host>-key.age   ~/.config/syncthing/key.pem
+#   3. passwords: KeePassXC + browser extension (Firefox, Chromium). The .kdbx
+#      file is meant to live in a Syncthing folder (see folders below), phone
+#      included (KeePassDX / Keepass2Android open the same file).
 {
   config,
   lib,
@@ -121,9 +124,59 @@ in
             #   path = "/home/andriberger/Documents";
             #   devices = [ "thinkpad" "thinktop" ];
             # };
+            # KeePassXC database (add the phone under devices first):
+            # passwords = {
+            #   path = "/home/andriberger/Passwords";
+            #   devices = [ "thinkpad" "thinktop" "phone" ];
+            # };
           };
         };
       };
+    }
+
+    # 3. Passwords: KeePassXC. Browser integration only works while KeePassXC
+    # runs and the database is open; pair each browser once (stored in the .kdbx).
+    {
+      # Browser extension, installed automatically (same way as Vimium in modules/browsers.nix)
+      programs.firefox.policies.ExtensionSettings."keepassxc-browser@keepassxc.org" = {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/keepassxc-browser/latest.xpi";
+      };
+      programs.chromium.extensions = [ "oboonakemofpalcgghocfoadofidjkkk" ]; # KeePassXC-Browser
+
+      # Lets the extension talk to KeePassXC (native messaging). Firefox and
+      # Chromium are set up system-wide, so the manifests are registered here,
+      # not by KeePassXC itself (see Browser.UpdateBinaryPath below).
+      programs.firefox.nativeMessagingHosts.packages = [ pkgs.keepassxc ];
+      environment.etc."chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json".source =
+        "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json";
+
+      home-manager.sharedModules = [
+        {
+          programs.keepassxc = {
+            enable = true;
+            # Written to ~/.config/keepassxc/keepassxc.ini, read-only: changes in
+            # the GUI settings are not saved (KeePassXC warns about it), set them here.
+            # All keys: https://github.com/keepassxreboot/keepassxc/blob/develop/src/core/Config.cpp
+            settings = {
+              Browser = {
+                Enabled = true;
+                UpdateBinaryPath = false; # manifests come from Nix (above)
+              };
+              Security = {
+                LockDatabaseIdle = true;
+                LockDatabaseIdleSeconds = 600; # 10 min, same as swaylock
+                LockDatabaseScreenLock = true; # lock with the screen (swayidle/Super+L)
+                ClearClipboardTimeout = 20; # seconds
+              };
+              General = {
+                AutoSaveAfterEveryChange = true; # Syncthing picks up every change
+                AutoReloadOnChange = true; # reload when Syncthing brings a new version
+              };
+            };
+          };
+        }
+      ];
     }
 
     # Syncthing identity from agenix (copied into configDir when Syncthing starts)
