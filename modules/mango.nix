@@ -165,8 +165,8 @@ in
               "SUPER,b,spawn,makoctl mode -t do-not-disturb"
               "SUPER,q,killclient"
               "SUPER,r,togglemaximizescreen" # Hyprland: fullscreen, 1
-              "SUPER,a,focusstack,prev"
-              "SUPER,s,focusstack,next"
+              "SUPER,d,focusstack,prev"
+              "SUPER,f,focusstack,next"
 
               # Apps
               # Ghostty: new window in the Home Manager service (started on demand
@@ -177,7 +177,7 @@ in
               "SUPER,c,spawn,firefox"
               "SUPER,v,spawn,tor-browser"
 
-              # Monitors: Super+D/F focus the left/right screen, Super+W/E move the
+              # Monitors: Super+A/S focus the left/right screen, Super+W/E move the
               # window there, see hosts/<name>/default.nix.
 
               # Volume (when the keyboard has no volume keys)

@@ -62,8 +62,8 @@
         ];
         # By direction, because the dock's names change (wraps around at the edge)
         bind = [
-          "SUPER,d,focusmon,left"
-          "SUPER,f,focusmon,right"
+          "SUPER,a,focusmon,left"
+          "SUPER,s,focusmon,right"
           # Move the window there (1: it keeps its tag number)
           "SUPER,w,tagmon,left,1"
           "SUPER,e,tagmon,right,1"

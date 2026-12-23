@@ -23,8 +23,8 @@
         # By name, so each key always goes to the same screen
         # ("left"/"right" would wrap around at the edge)
         bind = [
-          "SUPER,d,focusmon,^HDMI-A-1$" # left
-          "SUPER,f,focusmon,^HDMI-A-2$" # right
+          "SUPER,a,focusmon,^HDMI-A-1$" # left
+          "SUPER,s,focusmon,^HDMI-A-2$" # right
           # Move the window there (1: it keeps its tag number)
           "SUPER,w,tagmon,^HDMI-A-1$,1" # left
           "SUPER,e,tagmon,^HDMI-A-2$,1" # right
