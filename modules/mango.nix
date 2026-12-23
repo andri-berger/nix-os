@@ -54,7 +54,7 @@ in
 
   config = {
     # Packages: grim, brightnessctl (below) + mango, greetd, tuigreet,
-    # and per user (Home Manager) mako, swaylock
+    # and per user (Home Manager) mako, swaylock, swayidle, wlopm
     environment.systemPackages = with pkgs; [
       grim # screenshots
       brightnessctl
@@ -106,6 +106,39 @@ in
           };
           # Screen lock (colours from Stylix), on Super+L
           programs.swaylock.enable = true;
+
+          # Idle: lock after 10 min, screens off after 15 min (back on at any
+          # input), suspend after 30 min. Always locks before sleeping, so the
+          # session is never open after resume. Videos/fullscreen apps that
+          # inhibit idle (Firefox, mpv) pause all of this.
+          services.swayidle =
+            let
+              lock = "${config.programs.swaylock.package}/bin/swaylock -f";
+              wlopm = "${pkgs.wlopm}/bin/wlopm";
+            in
+            {
+              enable = true;
+              timeouts = [
+                {
+                  timeout = 600;
+                  command = lock;
+                }
+                {
+                  timeout = 900;
+                  command = "${wlopm} --off '*'";
+                  resumeCommand = "${wlopm} --on '*'";
+                }
+                {
+                  timeout = 1800;
+                  command = "${pkgs.systemd}/bin/systemctl suspend";
+                }
+              ];
+              events = {
+                before-sleep = lock;
+                lock = lock; # loginctl lock-session
+                after-resume = "${wlopm} --on '*'";
+              };
+            };
 
           # wpaperd: already enabled in viewers.nix
 
