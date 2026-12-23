@@ -10,7 +10,7 @@
 #      Keeps this machine's device ID across reinstalls once these exist (README):
 #        secrets/syncthing-<host>-cert.age  ~/.config/syncthing/cert.pem
 #        secrets/syncthing-<host>-key.age   ~/.config/syncthing/key.pem
-#   3. passwords: KeePassXC + browser extension (Firefox, Chromium). The .kdbx
+#   3. passwords: KeePassXC + browser extension (Firefox). The .kdbx
 #      file is meant to live in a Syncthing folder (see folders below), phone
 #      included (KeePassDX / Keepass2Android open the same file).
 {
@@ -27,6 +27,30 @@ let
   stCert = ./. + "/syncthing-${hostname}-cert.age";
   stKey = ./. + "/syncthing-${hostname}-key.age";
   stIdentity = builtins.pathExists stCert && builtins.pathExists stKey;
+  # Super+V: go to the KeePassXC window, or start it first if it was closed.
+  show-keepassxc = pkgs.writeShellApplication {
+    name = "show-keepassxc";
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.mango # mmsg
+    ];
+    text = ''
+      # "id tag" of the main window
+      window() {
+        mmsg get all-clients | jq -r \
+          'first(.clients[] | select(.appid == "org.keepassxc.KeePassXC")) | "\(.id) \(.tags[0])"'
+      }
+      read -r id tag < <(window) || systemctl --user start keepassxc
+      for _ in $(seq 50); do # wait up to 10 s
+        [ -n "$id" ] && break
+        sleep 0.2
+        read -r id tag < <(window) || true
+      done
+      [ -n "$id" ] || exit 1
+      mmsg dispatch "view,$tag,1" # on all monitors, like Super+1..5
+      mmsg dispatch "focusid client,$id"
+    '';
+  };
 in
 {
   imports = [ inputs.agenix.nixosModules.default ];
@@ -134,14 +158,11 @@ in
         installation_mode = "force_installed";
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/keepassxc-browser/latest.xpi";
       };
-      programs.chromium.extensions = [ "oboonakemofpalcgghocfoadofidjkkk" ]; # KeePassXC-Browser
 
-      # Lets the extension talk to KeePassXC (native messaging). Firefox and
-      # Chromium are set up system-wide, so the manifests are registered here,
-      # not by KeePassXC itself (see Browser.UpdateBinaryPath below).
+      # Lets the extension talk to KeePassXC (native messaging). Firefox is
+      # set up system-wide, so the manifest is registered here, not by KeePassXC
+      # itself (see Browser.UpdateBinaryPath below).
       programs.firefox.nativeMessagingHosts.packages = [ pkgs.keepassxc ];
-      environment.etc."chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json".source =
-        "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json";
 
       home-manager.sharedModules = [
         (
@@ -161,9 +182,10 @@ in
               };
               Install.WantedBy = [ "graphical-session.target" ];
             };
-            wayland.windowManager.mango.settings.window_rule = [
-              "tags:5,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$"
-            ];
+            wayland.windowManager.mango.settings = {
+              window_rule = [ "tags:5,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$" ];
+              bind = [ "SUPER,v,spawn,${show-keepassxc}/bin/show-keepassxc" ];
+            };
 
             programs.keepassxc = {
               enable = true;

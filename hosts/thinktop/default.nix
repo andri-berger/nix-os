@@ -56,7 +56,7 @@ let
       place "$right" 2 ghostty "''${nvim[@]}"
       place "$right" 3 ghostty ghostty +new-window
       place "$right" 4 ghostty ghostty +new-window
-      place "$right" 5 chromium chromium
+      place "$right" 5 firefox firefox --new-window
     '';
   };
 in

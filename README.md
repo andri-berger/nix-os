@@ -11,7 +11,7 @@ hosts/default.nix         NixOS internals for every host: boot, Nix (flakes, GC,
 hosts/thinkpad/           laptop config + hardware-configuration.nix
 hosts/thinktop/           thinktop (stationary PC) config + hardware-configuration.nix
 modules/                  apps + external modules (each host lists the ones it uses)
-  browsers.nix            Firefox, Chromium, Tor Browser (+ Vimium)
+  browsers.nix            Firefox, Tor Browser (+ Vimium)
   mango.nix               MangoWC compositor + greetd/tuigreet login: monitors, keybinds, look (from the old hyprland.conf)
   theme.nix               Stylix colours (Tokyo Night), cursor, default + extra fonts, "Terminal" font alias
   cli.nix                 shell (zsh + starship) + CLI tools: git, fzf, ripgrep, fd, zoxide, bat, eza, typst (Home Manager)
