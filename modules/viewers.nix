@@ -12,12 +12,10 @@
       window-padding-x = 6;
       window-padding-y = 6;
       mouse-hide-while-typing = true;
-      font-family = "Terminal"; # font alias defined in modules/theme.nix
-      # Font zoom on the Swiss German layout ("=" is Shift+0 there):
-      # Ctrl+Shift+0 = bigger, Ctrl+- = smaller.
+      font-family = "Terminal";
       keybind = [
-        "ctrl+shift+equal=increase_font_size:1"
-        "ctrl+shift+0=increase_font_size:1"
+        "ctrl+shift+k=scroll_page_lines:-1"
+        "ctrl+shift+j=scroll_page_lines:1"
       ];
     };
   };
@@ -65,7 +63,6 @@
     };
   };
 
-  # Wallpaper daemon (Wayland only; starts with your Wayland session)
   services.wpaperd = {
     enable = true;
     settings = {
@@ -74,10 +71,10 @@
         duration = "60s";
         sorting = "random";
         transition-time = 200;
-        # transition.<name> = { };  # e.g. fade, dissolve, swirl; see wpaperd's README
+        # transition.<name> = { };
       };
       any = {
-        path = "/home/blinux-3/00 Asset/"; # from your old machine: adjust per host
+        path = "/home/andriberger-3/00 Asset/";
         group = 1;
       };
     };

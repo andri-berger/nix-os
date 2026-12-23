@@ -55,22 +55,16 @@ in
         repository = "s3:s3.amazonaws.com/andriberger.de";
         passwordFile = config.age.secrets.restic-password.path;
         environmentFile = config.age.secrets.restic-aws.path;
-        initialize = false; # repo already exists
+        initialize = false;
 
         paths = [
-          "/home/andriberger"
-          # From your old machine (other users / old home), add back if they exist:
-          # "/home/admin" "/home/admin-1" "/home/admin-2" "/home/blinux-3"
+          "/home/andriberger-0"
+          "/home/andriberger-1"
+          "/home/andriberger-2"
+          "/home/andriberger-3"
         ];
         exclude = [
-          "/home/andriberger/_java-00"
-          "/home/andriberger/_java-01"
           "**/google-chrome"
-          "**/node_modules"
-          "**/__pycache__"
-          "**/.ruff_cache"
-          "**/.cache"
-          "**/.venv"
         ];
         extraBackupArgs = [
           "--verbose"
@@ -79,7 +73,6 @@ in
           "--tag scripted"
         ];
 
-        # Retention: forget + prune after each backup, only this job's snapshots.
         pruneOpts = [
           "--tag scripted"
           "--keep-daily 7"
@@ -89,15 +82,14 @@ in
         ];
 
         timerConfig = {
-          OnCalendar = "22:00";
-          Persistent = true; # catch up if the machine was off
+          OnCalendar = "00:15";
+          Persistent = true;
         };
         progressFps = 1;
       };
 
       systemd.services.restic-backups-default = {
         environment.AWS_DEFAULT_REGION = "eu-central-1";
-        # restic exit 3 = some files unreadable but snapshot created: count as success.
         serviceConfig.SuccessExitStatus = 3;
       };
     })
