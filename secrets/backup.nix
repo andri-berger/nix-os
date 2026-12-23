@@ -27,6 +27,9 @@ let
   stCert = ./. + "/syncthing-${hostname}-cert.age";
   stKey = ./. + "/syncthing-${hostname}-key.age";
   stIdentity = builtins.pathExists stCert && builtins.pathExists stKey;
+  # Screen that owns tag 10 when tags are pinned (modules/mango.nix), else null.
+  ws = config.mango.workspaces;
+  tag10Monitor = lib.findFirst (m: lib.elem 10 ws.${m}) null (lib.attrNames ws);
 in
 {
   imports = [ inputs.agenix.nixosModules.default ];
@@ -152,30 +155,55 @@ in
         "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json";
 
       home-manager.sharedModules = [
-        {
-          programs.keepassxc = {
-            enable = true;
-            # Written to ~/.config/keepassxc/keepassxc.ini, read-only: changes in
-            # the GUI settings are not saved (KeePassXC warns about it), set them here.
-            # All keys: https://github.com/keepassxreboot/keepassxc/blob/develop/src/core/Config.cpp
-            settings = {
-              Browser = {
-                Enabled = true;
-                UpdateBinaryPath = false; # manifests come from Nix (above)
+        (
+          { config, ... }:
+          {
+            # Starts with the session and opens quietly on tag 10, so the browser
+            # extension always finds it. Super+0 shows it (unlock, edit entries).
+            systemd.user.services.keepassxc = {
+              Unit = {
+                Description = "KeePassXC (for the browser extension)";
+                PartOf = [ "graphical-session.target" ];
+                After = [ "graphical-session.target" ];
               };
-              Security = {
-                LockDatabaseIdle = true;
-                LockDatabaseIdleSeconds = 600; # 10 min, same as swaylock
-                LockDatabaseScreenLock = true; # lock with the screen (swayidle/Super+L)
-                ClearClipboardTimeout = 20; # seconds
+              Service = {
+                ExecStart = "${config.programs.keepassxc.package}/bin/keepassxc";
+                Restart = "on-failure";
               };
-              General = {
-                AutoSaveAfterEveryChange = true; # Syncthing picks up every change
-                AutoReloadOnChange = true; # reload when Syncthing brings a new version
+              Install.WantedBy = [ "graphical-session.target" ];
+            };
+            # Pinned tags (thinktop): tag 10 lives on one screen, so open it there.
+            wayland.windowManager.mango.settings.window_rule = [
+              (
+                "tags:10,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$"
+                + lib.optionalString (tag10Monitor != null) ",monitor:${tag10Monitor}"
+              )
+            ];
+
+            programs.keepassxc = {
+              enable = true;
+              # Written to ~/.config/keepassxc/keepassxc.ini, read-only: changes in
+              # the GUI settings are not saved (KeePassXC warns about it), set them here.
+              # All keys: https://github.com/keepassxreboot/keepassxc/blob/develop/src/core/Config.cpp
+              settings = {
+                Browser = {
+                  Enabled = true;
+                  UpdateBinaryPath = false; # manifests come from Nix (above)
+                };
+                Security = {
+                  LockDatabaseIdle = true;
+                  LockDatabaseIdleSeconds = 600; # 10 min, same as swaylock
+                  LockDatabaseScreenLock = true; # lock with the screen (swayidle/Super+L)
+                  ClearClipboardTimeout = 20; # seconds
+                };
+                General = {
+                  AutoSaveAfterEveryChange = true; # Syncthing picks up every change
+                  AutoReloadOnChange = true; # reload when Syncthing brings a new version
+                };
               };
             };
-          };
-        }
+          }
+        )
       ];
     }
 

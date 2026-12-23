@@ -111,34 +111,35 @@ in
           # input), suspend after 30 min. Always locks before sleeping, so the
           # session is never open after resume. Videos/fullscreen apps that
           # inhibit idle (Firefox, mpv) pause all of this.
-          services.swayidle =
-            let
-              lock = "${config.programs.swaylock.package}/bin/swaylock -f";
-              wlopm = "${pkgs.wlopm}/bin/wlopm";
-            in
-            {
-              enable = true;
-              timeouts = [
-                {
-                  timeout = 600;
-                  command = lock;
-                }
-                {
-                  timeout = 900;
-                  command = "${wlopm} --off '*'";
-                  resumeCommand = "${wlopm} --on '*'";
-                }
-                {
-                  timeout = 1800;
-                  command = "${pkgs.systemd}/bin/systemctl suspend";
-                }
-              ];
-              events = {
-                before-sleep = lock;
-                lock = lock; # loginctl lock-session
-                after-resume = "${wlopm} --on '*'";
-              };
-            };
+          # Temporarily off: unlocking after the idle lock fails (being looked into).
+          # services.swayidle =
+            # let
+              # lock = "${config.programs.swaylock.package}/bin/swaylock -f";
+              # wlopm = "${pkgs.wlopm}/bin/wlopm";
+            # in
+            # {
+              # enable = true;
+              # timeouts = [
+                # {
+                  # timeout = 600;
+                  # command = lock;
+                # }
+                # {
+                  # timeout = 900;
+                  # command = "${wlopm} --off '*'";
+                  # resumeCommand = "${wlopm} --on '*'";
+                # }
+                # {
+                  # timeout = 1800;
+                  # command = "${pkgs.systemd}/bin/systemctl suspend";
+                # }
+              # ];
+              # events = {
+                # before-sleep = lock;
+                # lock = lock; # loginctl lock-session
+                # after-resume = "${wlopm} --on '*'";
+              # };
+            # };
 
           # wpaperd: already enabled in viewers.nix
 
