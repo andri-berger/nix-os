@@ -1,4 +1,4 @@
-# Browsers for every host: Firefox (+ Vimium), Tor Browser,
+# Browsers for every host: Firefox (+ Vimium, uBlock Origin), Tor Browser,
 # plus Claude Code (CLI).
 { lib, pkgs, ... }:
 {
@@ -27,6 +27,11 @@
         "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
+        };
+# uBlock Origin (ad blocker)
+        "uBlock0@raymondhill.net" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
         };
       };
     };
