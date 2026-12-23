@@ -16,9 +16,17 @@
 
   home-manager.sharedModules = [
     {
-      wayland.windowManager.mango.settings.monitor_rule = [
-        "name:^HDMI-A-[12]$,width:1920,height:1080,refresh:60,scale:1.33"
-      ];
+      wayland.windowManager.mango.settings = {
+        monitor_rule = [
+          "name:^HDMI-A-[12]$,width:1920,height:1080,refresh:60,scale:1.33"
+        ];
+        # By name, so each key always goes to the same screen
+        # ("left"/"right" would wrap around at the edge)
+        bind = [
+          "SUPER,a,focusmon,^HDMI-A-1$" # left
+          "SUPER,s,focusmon,^HDMI-A-2$" # right
+        ];
+      };
     }
   ];
   

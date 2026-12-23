@@ -58,10 +58,17 @@
     # Monitors for Mango: built-in screen + your dock's screens
     # (position is automatic when x/y are left out)
     {
-      wayland.windowManager.mango.settings.monitor_rule = [
-        "name:^eDP-1$,scale:1"
-        "name:^DP-(9|1[0-3])$,width:1920,height:1200,refresh:60,scale:1.33"
-      ];
+      wayland.windowManager.mango.settings = {
+        monitor_rule = [
+          "name:^eDP-1$,scale:1"
+          "name:^DP-(9|1[0-3])$,width:1920,height:1200,refresh:60,scale:1.33"
+        ];
+        # By direction, because the dock's names change (wraps around at the edge)
+        bind = [
+          "SUPER,a,focusmon,left"
+          "SUPER,s,focusmon,right"
+        ];
+      };
     }
     {
       systemd.user.services.battery-warn.Service = {

@@ -158,8 +158,8 @@ in
               "SUPER,q,killclient"
               "SUPER,w,togglemaximizescreen" # Hyprland: fullscreen, 1
               "SUPER,r,switch_layout" # Hyprland: orientationnext
-              "SUPER,a,focusstack,prev"
-              "SUPER,s,focusstack,next"
+              "SUPER,d,focusstack,prev"
+              "SUPER,f,focusstack,next"
 
               # Apps
               # Ghostty: new window in the Home Manager service (started on demand
@@ -170,10 +170,9 @@ in
               "SUPER,c,spawn,chromium"
               "SUPER,v,spawn,tor-browser"
 
-              # Monitors: focus the left/right screen, or move the window there
-              # (last value 1: it keeps its tag number)
-              "SUPER,d,focusmon,left"
-              "SUPER,f,focusmon,right"
+              # Monitors: move the window to the left/right screen (last value 1:
+              # it keeps its tag number). Super+A/S focus a screen by its name,
+              # see hosts/<name>/default.nix.
               "SUPER+SHIFT,g,tagmon,left,1"
               "SUPER+SHIFT,h,tagmon,right,1"
 
