@@ -54,7 +54,7 @@ in
 
   config = {
     # Packages: grim, brightnessctl (below) + mango, greetd, tuigreet,
-    # and per user (Home Manager) mako, swaylock, swayidle, wlopm
+    # and per user (Home Manager) mako, swaylock
     environment.systemPackages = with pkgs; [
       grim # screenshots
       brightnessctl
@@ -106,40 +106,6 @@ in
           };
           # Screen lock (colours from Stylix), on Super+L
           programs.swaylock.enable = true;
-
-          # Idle: lock after 10 min, screens off after 15 min (back on at any
-          # input), suspend after 30 min. Always locks before sleeping, so the
-          # session is never open after resume. Videos/fullscreen apps that
-          # inhibit idle (Firefox, mpv) pause all of this.
-          # Temporarily off: unlocking after the idle lock fails (being looked into).
-          # services.swayidle =
-            # let
-              # lock = "${config.programs.swaylock.package}/bin/swaylock -f";
-              # wlopm = "${pkgs.wlopm}/bin/wlopm";
-            # in
-            # {
-              # enable = true;
-              # timeouts = [
-                # {
-                  # timeout = 600;
-                  # command = lock;
-                # }
-                # {
-                  # timeout = 900;
-                  # command = "${wlopm} --off '*'";
-                  # resumeCommand = "${wlopm} --on '*'";
-                # }
-                # {
-                  # timeout = 1800;
-                  # command = "${pkgs.systemd}/bin/systemctl suspend";
-                # }
-              # ];
-              # events = {
-                # before-sleep = lock;
-                # lock = lock; # loginctl lock-session
-                # after-resume = "${wlopm} --on '*'";
-              # };
-            # };
 
           # wpaperd: already enabled in viewers.nix
 
@@ -199,17 +165,21 @@ in
               circle_layout = "tile,right_tile,vertical_tile,center_tile";
 
               bind = [
-                # Power / tools
-                "SUPER+SHIFT,1,spawn,systemctl reboot"
-                "SUPER+SHIFT,2,spawn,systemctl poweroff"
-                "SUPER+SHIFT,3,spawn,systemctl hibernate"
-                "SUPER+SHIFT,4,spawn,systemctl hybrid-sleep"
-                "SUPER+SHIFT,5,spawn,systemctl suspend-then-hibernate"
-                "SUPER+SHIFT,6,spawn,systemctl suspend"
-                "SUPER+SHIFT,7,spawn_shell,~/.config/mango/scripts/notify.sh"
-                "SUPER+SHIFT,8,spawn_shell,~/.config/mango/scripts/timer.sh"
-                "SUPER+SHIFT,9,spawn_shell,grim ~/$(date +%s).png"
+                # System, mildest to most drastic. No idle timers: the machine
+                # only locks, sleeps or turns off when you press one of these.
+                "SUPER+SHIFT,1,spawn,swaylock" # lock (also Super+L)
+                "SUPER+SHIFT,2,spawn,systemctl suspend" # sleep in RAM, wakes instantly
+                "SUPER+SHIFT,3,spawn,systemctl hybrid-sleep" # suspend + saved to disk
+                "SUPER+SHIFT,4,spawn,systemctl hibernate" # saved to disk, power off
+                "SUPER+SHIFT,5,quit" # log out (back to the login screen)
+                "SUPER+SHIFT,6,spawn,systemctl reboot"
+                "SUPER+SHIFT,7,spawn,systemctl poweroff"
+
+                # Tools
+                "SUPER+SHIFT,8,spawn_shell,~/.config/mango/scripts/notify.sh"
+                "SUPER+SHIFT,9,spawn_shell,~/.config/mango/scripts/timer.sh"
                 "SUPER+SHIFT,0,spawn_shell,~/.config/mango/scripts/redori.sh"
+                "NONE,Print,spawn_shell,grim ~/$(date +%s).png" # screenshot
 
                 # Windows and layout
                 "SUPER,l,spawn,swaylock"
