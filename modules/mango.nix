@@ -88,8 +88,8 @@ in
           settings = {
             # Monitors: per host, see hosts/<name>/default.nix
 
-            # Workspaces -> tags (1-5 on every monitor)
-            tag_num = 5;
+            # Workspaces -> tags (1-5 on every monitor, plus 10 for KeePassXC)
+            tag_num = 10;
             tag_rule = [ "id:*,layout_name:tile" ];
 
             # Input
@@ -176,6 +176,9 @@ in
               "SUPER,f,focusmon,right"
               "SUPER+SHIFT,g,tagmon,left,1"
               "SUPER+SHIFT,h,tagmon,right,1"
+
+              # KeePassXC, waiting on tag 10 (see secrets/backup.nix)
+              "SUPER,0,view,10,1"
 
               # Volume (when the keyboard has no volume keys)
               "SUPER,Up,spawn,wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"

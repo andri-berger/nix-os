@@ -27,9 +27,6 @@ let
   stCert = ./. + "/syncthing-${hostname}-cert.age";
   stKey = ./. + "/syncthing-${hostname}-key.age";
   stIdentity = builtins.pathExists stCert && builtins.pathExists stKey;
-  # Screen that owns tag 10 when tags are pinned (modules/mango.nix), else null.
-  ws = config.mango.workspaces;
-  tag10Monitor = lib.findFirst (m: lib.elem 10 ws.${m}) null (lib.attrNames ws);
 in
 {
   imports = [ inputs.agenix.nixosModules.default ];
@@ -164,12 +161,8 @@ in
               };
               Install.WantedBy = [ "graphical-session.target" ];
             };
-            # Pinned tags (thinktop): tag 10 lives on one screen, so open it there.
             wayland.windowManager.mango.settings.window_rule = [
-              (
-                "tags:10,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$"
-                + lib.optionalString (tag10Monitor != null) ",monitor:${tag10Monitor}"
-              )
+              "tags:10,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$"
             ];
 
             programs.keepassxc = {
