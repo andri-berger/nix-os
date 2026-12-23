@@ -2,7 +2,7 @@
 # from hosts/user.nix. Your Lua lives unchanged in ./nvim (lua/, lsp/, init.lua);
 # lazy.nvim still loads the plugins (keys, events, opts), but Nix provides them,
 # so nothing is downloaded at runtime. Colours come from Stylix.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
   vp = pkgs.vimPlugins;
 
@@ -69,6 +69,7 @@ in
     initLua = ''
       vim.g.nix_lazy_nvim = "${vp.lazy-nvim}"
       vim.g.nix_lazy_plugins = "${lazyPlugins}"
+      vim.o.background = "${config.stylix.polarity}" -- light/dark, from modules/theme.nix
       vim.api.nvim_create_autocmd("FileType", {
         pattern = "typst",
         callback = function() pcall(vim.treesitter.start) end,

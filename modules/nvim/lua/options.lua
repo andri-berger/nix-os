@@ -38,7 +38,7 @@ vim.o.updatetime = 250
 vim.o.showbreak = ""
 vim.o.colorcolumn = ""
 vim.o.signcolumn = "no"
-vim.o.background = "dark"
+-- vim.o.background: set from Stylix's polarity in modules/neovim.nix
 vim.o.inccommand = 'split'
 vim.o.clipboard = "unnamedplus"
 -- vim.cmd.colorscheme("default")   -- colours come from Stylix (modules/theme.nix)

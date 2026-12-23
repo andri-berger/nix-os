@@ -1,4 +1,4 @@
-# Theme + fonts for everything. Colours and default fonts via Stylix (Tokyo Night Dark),
+# Theme + fonts for everything. Colours and default fonts via Stylix (Tokyo Night),
 # plus extra fonts and the "Terminal" font alias.
 # Stylix themes Ghostty, bat, fzf, zathura, mpv, GTK, ... automatically.
 # Change the look here; don't set colours in the individual programs.
@@ -16,6 +16,15 @@ let
       }
     }/fonts/*.otf $out/share/fonts/opentype/
   '';
+
+  # Light or dark: switch only this. It picks the matching scheme (all colours,
+  # incl. Ghostty, yazi, bat, fzf, Neovim) and tells GTK/Qt apps which to prefer.
+  # Other schemes: ls $(nix build --print-out-paths nixpkgs#base16-schemes)/share/themes
+  polarity = "dark";
+  scheme = {
+    dark = "tokyo-night-dark";
+    light = "tokyo-night-light";
+  };
 in
 {
   imports = [ inputs.stylix.nixosModules.stylix ];
@@ -38,8 +47,8 @@ in
 
   stylix = {
     enable = true;
-    polarity = "dark";
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
+    inherit polarity; # set at the top of this file
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/${scheme.${polarity}}.yaml";
     cursor = {
       package = pkgs.bibata-cursors;
       name = "Bibata-Modern-Ice";
