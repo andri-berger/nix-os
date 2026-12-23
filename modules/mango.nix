@@ -137,10 +137,6 @@ in
               "SUPER+SHIFT,4,spawn,systemctl reboot"
               "SUPER+SHIFT,5,spawn,systemctl poweroff"
 
-              # Tools
-              "SUPER+SHIFT,8,spawn_shell,~/.config/mango/scripts/notify.sh"
-              "SUPER+SHIFT,9,spawn_shell,~/.config/mango/scripts/timer.sh"
-              "SUPER+SHIFT,0,spawn_shell,~/.config/mango/scripts/redori.sh"
               "NONE,Print,spawn_shell,grim ~/$(date +%s).png" # screenshot
 
               # Windows and layout

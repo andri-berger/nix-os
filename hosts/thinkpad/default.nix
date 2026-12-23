@@ -51,9 +51,6 @@
   hardware.bluetooth.enable = true;
   # services.fprintd.enable = true; # fingerprint reader, if your model has one
 
-  # Low-battery warning: every 2 min while logged in, a notification (shown by
-  # mako, stays until dismissed) when the battery is at 10% or less and discharging.
-
   home-manager.sharedModules = [
     # Monitors for Mango: built-in screen + your dock's screens
     # (position is automatic when x/y are left out)
@@ -73,6 +70,9 @@
         ];
       };
     }
+    # Low-battery warning: checked every 2 min while logged in. At 10% or less
+    # and on battery, mako shows one notification that stays until dismissed; each
+    # check updates it (the "synchronous" hint) instead of adding another.
     {
       systemd.user.services.battery-warn.Service = {
         Type = "oneshot";
@@ -80,7 +80,7 @@
           for bat in /sys/class/power_supply/BAT*; do
             cap=$(cat "$bat/capacity")
             if [ "$(cat "$bat/status")" = Discharging ] && [ "$cap" -le 10 ]; then
-              ${pkgs.libnotify}/bin/notify-send -u critical "Battery low" "$cap% left"
+              ${pkgs.libnotify}/bin/notify-send -u critical -h string:x-canonical-private-synchronous:battery "Battery low" "$cap% left"
             fi
           done
         '';
