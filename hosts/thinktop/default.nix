@@ -1,5 +1,5 @@
 # thinktop: stationary desktop PC.
-{ hostname, lib, ... }:
+{ hostname, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -26,11 +26,6 @@
     "video=HDMI-A-1:1920x1200@60"
     "video=HDMI-A-2:1920x1200@60"
   ];
-
-  mango.workspaces = {
-    HDMI-A-1 = lib.range 1 5;
-    HDMI-A-2 = lib.range 6 10;
-  };
 
   system.stateVersion = "26.11";
 }
