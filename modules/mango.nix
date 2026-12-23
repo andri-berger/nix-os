@@ -69,10 +69,28 @@ in
             "mode=do-not-disturb".invisible = 1;
           };
         };
-        # Screen lock (colours from Stylix), on Super+L
-        programs.swaylock.enable = true;
+        # Screen lock (colours from Stylix), on Super+L. Type the password, Enter.
+        programs.swaylock = {
+          enable = true;
+          settings = {
+            indicator-idle-visible = true; # show the ring before you type, too
+            show-failed-attempts = true;
+            # Stylix's ring is almost the background colour: use its accent colour
+            ring-color = lib.mkForce c.base0D;
+          };
+        };
 
         # wpaperd: already enabled in viewers.nix
+
+        # Apply new settings right after `nixos-rebuild switch`. Mango's own auto
+        # reload misses them: it watches the old file in /nix/store, which never
+        # changes, instead of the link in ~/.config.
+        xdg.configFile."mango/config.conf".onChange = ''
+          for sock in /run/user/$(id -u)/mango-*.sock; do
+            [ -S "$sock" ] || continue
+            MANGO_INSTANCE_SIGNATURE="$sock" timeout 5 ${pkgs.mango}/bin/mmsg dispatch reload_config || true
+          done
+        '';
 
         wayland.windowManager.mango = {
           enable = true;
@@ -146,20 +164,20 @@ in
               "SUPER+SHIFT,n,spawn,makoctl restore"
               "SUPER,b,spawn,makoctl mode -t do-not-disturb"
               "SUPER,q,killclient"
-              "SUPER,w,togglemaximizescreen" # Hyprland: fullscreen, 1
-              "SUPER,d,focusstack,prev"
-              "SUPER,f,focusstack,next"
+              "SUPER,r,togglemaximizescreen" # Hyprland: fullscreen, 1
+              "SUPER,a,focusstack,prev"
+              "SUPER,s,focusstack,next"
 
               # Apps
               # Ghostty: new window in the Home Manager service (started on demand
               # via D-Bus), which `nixos-rebuild switch` reloads with the new config.
               # A plain `ghostty` would start its own process that never gets reloaded.
               "SUPER,y,spawn,ghostty +new-window"
-              "SUPER,x,spawn,firefox"
-              "SUPER,c,spawn,chromium"
+              "SUPER,x,spawn,chromium"
+              "SUPER,c,spawn,firefox"
               "SUPER,v,spawn,tor-browser"
 
-              # Monitors: Super+A/S focus the left/right screen, Super+E/R move the
+              # Monitors: Super+D/F focus the left/right screen, Super+W/E move the
               # window there, see hosts/<name>/default.nix.
 
               # Volume (when the keyboard has no volume keys)
