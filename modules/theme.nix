@@ -20,7 +20,7 @@ let
   # Light or dark: switch only this. It picks the matching scheme (all colours,
   # incl. Ghostty, yazi, bat, fzf, Neovim) and tells GTK/Qt apps which to prefer.
   # Other schemes: ls $(nix build --print-out-paths nixpkgs#base16-schemes)/share/themes
-  polarity = "light";
+  polarity = "dark";
   scheme = {
     dark = "tokyo-night-dark";
     light = "tokyo-night-light";
