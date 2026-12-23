@@ -27,7 +27,7 @@ let
   stCert = ./. + "/syncthing-${hostname}-cert.age";
   stKey = ./. + "/syncthing-${hostname}-key.age";
   stIdentity = builtins.pathExists stCert && builtins.pathExists stKey;
-  # Super+V: go to the KeePassXC window, or start it first if it was closed.
+  # Super+V: go to the KeePassXC window, or start it first if it isn't running.
   show-keepassxc = pkgs.writeShellApplication {
     name = "show-keepassxc";
     runtimeInputs = [
@@ -168,8 +168,8 @@ in
         (
           { config, ... }:
           {
-            # Starts with the session and opens quietly on tag 5, so the browser
-            # extension always finds it. Super+5 shows it (unlock, edit entries).
+            # Not started at login: Super+V starts it on tag 5 and shows it. The
+            # browser extension finds it from then on, until you close it.
             systemd.user.services.keepassxc = {
               Unit = {
                 Description = "KeePassXC (for the browser extension)";
@@ -180,7 +180,6 @@ in
                 ExecStart = "${config.programs.keepassxc.package}/bin/keepassxc";
                 Restart = "on-failure";
               };
-              Install.WantedBy = [ "graphical-session.target" ];
             };
             wayland.windowManager.mango.settings = {
               window_rule = [ "tags:5,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$" ];

@@ -1,6 +1,39 @@
 # thinktop: stationary desktop PC.
 { hostname, pkgs, ... }:
 let
+  # Which files the startup windows open. The paths stay out of this (public)
+  # repo: they are read at login from ~/.bash_files, a plain text file
+  # you edit by hand (no rebuild needed), one "<window> <path>" per line:
+  #   zathura-1 ~/some folder/file.pdf
+  #   nvim-1 ~/some folder/file.typ
+  # and the same with -2 for tag 2. Missing line, file or path: opens empty.
+  startup-file = pkgs.writeShellApplication {
+    name = "startup-file";
+    text = ''
+      list="$HOME/.bash_files"
+      [ -r "$list" ] || exit 0
+      while read -r window path || [ -n "$window" ]; do
+        [ "$window" = "$1" ] || continue
+        path="''${path/#\~\//$HOME/}"
+        if [ -e "$path" ]; then echo "$path"; fi
+        exit 0
+      done < "$list"
+    '';
+  };
+
+  # Neovim in its file's folder, through zsh so it gets your usual environment
+  startup-nvim = pkgs.writeShellApplication {
+    name = "startup-nvim";
+    runtimeInputs = [ startup-file ];
+    text = ''
+      file=$(startup-file "$1")
+      [ -n "$file" ] || exec zsh -ic nvim
+      cd "$(dirname "$file")"
+      # shellcheck disable=SC2016 # expanded by zsh, not here
+      exec zsh -ic 'nvim "$1"' zsh "$file"
+    '';
+  };
+
   # Fills the tags once per login (so after a boot, but not after hibernate or
   # suspend, which keep all windows). One `place` line per window:
   #   place <monitor> <tag> <part of the app id> <command...>
@@ -10,6 +43,7 @@ let
     runtimeInputs = [
       pkgs.jq
       pkgs.mango # mmsg
+      startup-file
     ];
     text = ''
       left='^HDMI-A-1$'
@@ -42,18 +76,20 @@ let
         sleep 0.2
       done
 
-      nvim=(ghostty +new-window -e zsh -ic nvim)
+      nvim=(ghostty +new-window -e ${startup-nvim}/bin/startup-nvim)
+      pdf1=$(startup-file zathura-1)
+      pdf2=$(startup-file zathura-2)
 
       mmsg dispatch "focusmon,$left"
-      place "$left" 1 zathura zathura
-      place "$left" 2 zathura zathura
+      place "$left" 1 zathura zathura ''${pdf1:+"$pdf1"}
+      place "$left" 2 zathura zathura ''${pdf2:+"$pdf2"}
       place "$left" 3 ghostty ghostty +new-window
       place "$left" 4 ghostty ghostty +new-window
       place "$left" 5 firefox firefox
 
       mmsg dispatch "focusmon,$right"
-      place "$right" 1 ghostty "''${nvim[@]}"
-      place "$right" 2 ghostty "''${nvim[@]}"
+      place "$right" 1 ghostty "''${nvim[@]}" nvim-1
+      place "$right" 2 ghostty "''${nvim[@]}" nvim-2
       place "$right" 3 ghostty ghostty +new-window
       place "$right" 4 ghostty ghostty +new-window
       place "$right" 5 firefox firefox --new-window
