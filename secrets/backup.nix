@@ -93,9 +93,6 @@ in
           "/home/andriberger-2"
           "/home/andriberger-3"
         ];
-        exclude = [
-          "**/google-chrome"
-        ];
         extraBackupArgs = [
           "--verbose"
           "--skip-if-unchanged"
