@@ -19,8 +19,8 @@ modules/                  apps + external modules (each host lists the ones it u
   yazi.nix                yazi file manager (`y`): openers, duckdb previews, auto-layout (Home Manager)
   neovim.nix              Neovim: plugins from Nix, loaded by lazy.nvim; tinymist, typst treesitter (Home Manager)
   nvim/                   your Neovim Lua (init.lua, lua/, lsp/) + Typst preview window (preview/)
-secrets/                  agenix: secrets.nix (public keys) + *.age (encrypted)
-  backup.nix              agenix setup, nightly restic backup to S3, syncthing
+secrets/                  agenix: keys.nix (public keys), agenix-rules.nix (who decrypts what) + *.age (encrypted)
+  backup.nix              agenix setup, nightly restic backup to S3, syncthing, KeePassXC, SSH keys
 ```
 
 ## Install a new machine
@@ -57,27 +57,62 @@ curl -LO https://raw.githubusercontent.com/<you>/<repo>/main/install.sh
 sudo bash install.sh thinktop /dev/nvme0n1          # or add --luks for disk encryption
 ```
 It erases the disk (asks first): 1 GiB EFI + ext4 root (inside LUKS with `--luks`), takes over
-the generated hardware config, creates the SSH host key for agenix, installs the flake and
-asks for your user's password. At the end it prints what to commit (hardware config, host key).
+the generated hardware config, asks for the SSH host key (paste it from KeePassXC; a host
+without one in `secrets/keys.nix` gets a new key), installs the flake and asks for your
+user's password. At the end it prints what to commit.
 
 ## Secrets (agenix)
 
 The repo is public, so secrets are only ever committed **encrypted** (`secrets/*.age`).
-`secrets/secrets.nix` lists the **public** keys allowed to decrypt them. Private keys
-never go into the repo; `.gitignore` blocks everything else in `secrets/`.
+`secrets/keys.nix` lists the **public** SSH keys, `secrets/agenix-rules.nix` who may
+decrypt which secret. Private keys never go into the repo; `.gitignore` blocks everything
+else in `secrets/`. The `agenix` CLI looks for `secrets.nix`, so always run it as
+`RULES=agenix-rules.nix agenix ...` from `secrets/` (or `export RULES=agenix-rules.nix`).
 
-Add a new machine as a recipient (once per host):
-```sh
-# On the new machine: create its host key if it has none, then print the public half
-sudo ssh-keygen -t ed25519 -N "" -f /etc/ssh/ssh_host_ed25519_key   # skip if it exists
-cat /etc/ssh/ssh_host_ed25519_key.pub
-```
-Put that line in `secrets/secrets.nix`, then on a machine that already has your user key run
-`cd secrets && agenix -r`, commit, push, pull on the new machine and rebuild.
-
-Add a secret: list it in `secrets/secrets.nix`, run `cd secrets && agenix -e <name>.age`,
+Add a secret: list it in `agenix-rules.nix`, run `RULES=agenix-rules.nix agenix -e <name>.age`,
 then use it in a module with
 `age.secrets.<name>.file = ../secrets/<name>.age;` (decrypted to `/run/agenix/<name>`).
+
+### Every identity ahead of time
+
+Per host, everything that makes up its identity is decided here, not at install time:
+
+| what | public half | private half |
+| --- | --- | --- |
+| SSH host key | `keys.nix` (`<host>.host`) | KeePassXC, `install.sh` asks for it |
+| your SSH key | `keys.nix` (`<host>.andriberger`) | `ssh-<host>-andriberger.age` → `~/.ssh/id_ed25519` |
+| root's SSH key | `keys.nix` (`<host>.root`) | `ssh-<host>-root.age` → `/root/.ssh/id_ed25519` |
+| Syncthing device ID | `backup.nix` (`devices`) | `syncthing-<host>-{cert,key}.age` |
+
+The host key is the one thing restored by hand: with it agenix decrypts all the rest at
+boot. No SSH server runs, so nothing ever replaces it. Only `machine-id` is new on every install.
+
+Create the missing ones (example: thinkpad) on a machine whose user key is already in
+`keys.nix` (today: thinktop), in a folder outside the repo, e.g. `mkdir -m 700 /tmp/ids && cd /tmp/ids`:
+```sh
+ssh-keygen -t ed25519 -N "" -C root@thinkpad        -f host   # host key
+ssh-keygen -t ed25519 -N "" -C andriberger@thinkpad -f user   # your key
+ssh-keygen -t ed25519 -N "" -C root@thinkpad        -f root   # root's key
+nix shell nixpkgs#syncthing -c syncthing generate --home=st   # prints the device ID
+```
+1. `host` (private) into KeePassXC, e.g. as entry "SSH host key thinkpad", key as note or attachment.
+2. The three `.pub` lines into `secrets/keys.nix`, the device ID into `backup.nix` (`thinkpad.id`).
+3. Encrypt the rest, re-encrypt the old secrets for the new keys, delete the folder:
+   ```sh
+   cd ~/__nixos__/secrets && export RULES=agenix-rules.nix
+   agenix -r                                          # new recipients
+   agenix -e ssh-thinkpad-andriberger.age < /tmp/ids/user
+   agenix -e ssh-thinkpad-root.age        < /tmp/ids/root
+   agenix -e syncthing-thinkpad-cert.age  < /tmp/ids/st/cert.pem
+   agenix -e syncthing-thinkpad-key.age   < /tmp/ids/st/key.pem
+   rm -rf /tmp/ids
+   ```
+4. Commit, push, then (re)install thinkpad with `install.sh`, or on the running machine
+   put the host key in place first and rebuild:
+   `sudo install -m 600 <key from KeePassXC> /etc/ssh/ssh_host_ed25519_key`.
+
+For a host that already has a key (e.g. your current `~/.ssh/id_ed25519` on thinktop),
+encrypt that one instead of creating a new one, so its public half in `keys.nix` stays.
 
 ## Backups (restic)
 
@@ -97,22 +132,15 @@ sudo restic-default restore latest --target /tmp/recovered --include /home/andri
 
 ## Syncthing device ID (keep it across reinstalls)
 
-The ID comes from `~/.config/syncthing/{cert,key}.pem`. Store them once per host as
-secrets, and every fresh install of that host gets the same ID back. In
-`secrets/secrets.nix` (only that host + you, never another host):
-```nix
-"syncthing-thinktop-cert.age".publicKeys = [ andriberger thinktop ];
-"syncthing-thinktop-key.age".publicKeys = [ andriberger thinktop ];
-```
-Then, on that machine:
+The ID comes from `~/.config/syncthing/{cert,key}.pem`, stored per host as
+`secrets/syncthing-<host>-{cert,key}.age` (see "Every identity ahead of time"; for a
+machine that already syncs, encrypt its existing files instead of generating new ones):
 ```sh
 cd ~/__nixos__/secrets
-agenix -e syncthing-thinktop-cert.age < ~/.config/syncthing/cert.pem
-agenix -e syncthing-thinktop-key.age  < ~/.config/syncthing/key.pem
-git add syncthing-thinktop-*.age && sudo nixos-rebuild switch --flake ..#thinktop
+RULES=agenix-rules.nix agenix -e syncthing-thinktop-cert.age < ~/.config/syncthing/cert.pem
+RULES=agenix-rules.nix agenix -e syncthing-thinktop-key.age  < ~/.config/syncthing/key.pem
 ```
-`secrets/backup.nix` uses them as soon as both files exist. After a reinstall, restore
-`/etc/ssh/ssh_host_ed25519_key` (from your password manager) before the first rebuild.
+`secrets/backup.nix` uses them as soon as both files exist.
 
 ## Automatic updates
 

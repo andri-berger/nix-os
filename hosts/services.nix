@@ -1,44 +1,8 @@
+{ pkgs, ... }:
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-let
-  # WLAN credentials (agenix, see secrets/backup.nix). Turns itself on once
-  # secrets/wifi.age exists (`agenix -e wifi.age`), one variable per line:
-  #   HOME_SSID=...
-  #   HOME_PSK=...
-  wifi = ../secrets/wifi.age;
-  wifiEnabled = builtins.pathExists wifi;
-in
-{
-
+  # Wi-Fi is entered by hand once per install (nmtui) and survives rebuilds.
   networking.networkmanager.enable = true;
 
-  # WLAN profiles, so a fresh install connects without nmtui/nmcli.
-  # SSID and password come from the decrypted secret at boot, never the Nix store.
-  # Another network: add a profile with its own variables in wifi.age.
-  age.secrets.wifi = lib.mkIf wifiEnabled { file = wifi; };
-  networking.networkmanager.ensureProfiles = lib.mkIf wifiEnabled {
-    environmentFiles = [ config.age.secrets.wifi.path ];
-    profiles.home = {
-      connection = {
-        id = "home";
-        type = "wifi";
-      };
-      wifi = {
-        mode = "infrastructure";
-        ssid = "$HOME_SSID";
-      };
-      wifi-security = {
-        key-mgmt = "wpa-psk";
-        psk = "$HOME_PSK";
-      };
-      ipv4.method = "auto";
-      ipv6.method = "auto";
-    };
-  };
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
   services.pipewire = {

@@ -1,4 +1,4 @@
-#!/usr/binnanixos menv bash
+#!/usr/bin/env bash
 # Install NixOS straight from this flake, without Calamares (no mouse needed).
 # Run on the NixOS live ISO, ideally over SSH from another machine (see README):
 #
@@ -9,7 +9,7 @@
 # inside LUKS). No swap partition. THE WHOLE DISK IS ERASED.
 set -euo pipefail
 
-REPO="https://github.com/andri-berger/nixOs.git" # this repo
+REPO="https://github.com/andri-berger/nix-os.git" # this repo
 USER_NAME="andriberger"                             # same as hosts/user.nix
 
 HOST="${1:?usage: install.sh <host> <disk> [--luks]}"
@@ -64,8 +64,26 @@ cp /mnt/etc/nixos/hardware-configuration.nix "$DIR/hosts/$HOST/"
 git -C "$DIR" add "hosts/$HOST/hardware-configuration.nix" # flakes only see tracked files
 
 echo "== SSH host key (agenix decrypts secrets with it)"
+# The host keeps the same key across reinstalls: it is restored from KeePassXC,
+# checked against secrets/keys.nix. Only a host without one there gets a new key.
+KEY=/mnt/etc/ssh/ssh_host_ed25519_key
 mkdir -p /mnt/etc/ssh
-ssh-keygen -q -t ed25519 -N "" -C "root@$HOST" -f /mnt/etc/ssh/ssh_host_ed25519_key
+expected=$(nix eval --raw --file "$DIR/secrets/keys.nix" "$HOST.host" 2>/dev/null || true)
+NEW_KEY=""
+if [ -n "$expected" ]; then
+  while :; do
+    echo "Paste the private host key of $HOST (from KeePassXC), then Ctrl-D:"
+    (umask 077 && cat > "$KEY")
+    got=$(ssh-keygen -y -f "$KEY" 2>/dev/null | cut -d' ' -f1,2 || true)
+    [ "$got" = "$(echo "$expected" | cut -d' ' -f1,2)" ] && break
+    echo "That is not the key in secrets/keys.nix ($HOST.host), try again."
+  done
+  echo "$expected" > "$KEY.pub"
+else
+  echo "No host key for $HOST in secrets/keys.nix yet: creating a new one."
+  ssh-keygen -q -t ed25519 -N "" -C "root@$HOST" -f "$KEY"
+  NEW_KEY=1
+fi
 
 echo "== Installing (takes a while)"
 nixos-install --flake "$DIR#$HOST" --no-root-passwd
@@ -74,15 +92,20 @@ echo "== Password for $USER_NAME"
 nixos-enter --root /mnt -c "passwd $USER_NAME"
 nixos-enter --root /mnt -c "chown -R $USER_NAME:users /home/$USER_NAME"
 
+echo
+echo "Done. Before rebooting, on the machine you are connected from:"
+echo "  Fetch the generated hardware config and commit it (if it changed):"
+echo "    scp nixos@<ip>:$DIR/hosts/$HOST/hardware-configuration.nix hosts/$HOST/"
+if [ -n "$NEW_KEY" ]; then
+  cat <<EOF
+  New host key: save the private key in KeePassXC (sudo cat $KEY),
+  put the public one in secrets/keys.nix ($HOST.host), then
+    cd secrets && RULES=agenix-rules.nix agenix -r
+  commit and push. Public key:
+    $(cat "$KEY.pub")
+EOF
+fi
 cat <<EOF
-
-Done. Before rebooting, on the machine you are connected from:
-  1. Fetch the generated hardware config and commit it:
-       scp nixos@<ip>:$DIR/hosts/$HOST/hardware-configuration.nix hosts/$HOST/
-  2. Add this host key to secrets/secrets.nix ($HOST = "..."), then
-       cd secrets && agenix -r
-     commit and push both. Host key:
-       $(cat /mnt/etc/ssh/ssh_host_ed25519_key.pub)
 Then reboot here, log in as $USER_NAME, and run
   cd ~/__nixos__ && git stash && git pull && git stash drop
   sudo nixos-rebuild switch --flake .#$HOST

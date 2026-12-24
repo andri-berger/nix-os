@@ -2,9 +2,10 @@ result
 result-*
 
 # Public repo: never commit plaintext secrets or private keys.
-# In secrets/ only the recipients list, backup.nix and age-encrypted files are allowed.
+# In secrets/ only the recipients list, public keys, backup.nix and age-encrypted files are allowed.
 secrets/*
 !secrets/agenix-rules.nix
+!secrets/keys.nix
 !secrets/backup.nix
 !secrets/*.age
 *.key
