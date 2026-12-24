@@ -58,7 +58,7 @@ let
         read -r id tag < <(window) || true
       done
       [ -n "$id" ] || exit 1
-      mmsg dispatch "view,$tag,1" # on all monitors, like Super+1..5
+      mmsg dispatch "view,$tag,1" # on all monitors, like Super+1..6
       mmsg dispatch "focusid client,$id"
     '';
   };

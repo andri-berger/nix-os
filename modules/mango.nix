@@ -4,7 +4,7 @@
 # with `mango -p` at build time and starts graphical-session.target, so
 # wpaperd and udiskie (hosts/services.nix) start with the session (mako via D-Bus).
 #
-# Workspaces: every monitor has its own tags 1-5, switched in pairs: Super+1
+# Workspaces: every monitor has its own tags 1-6, switched in pairs: Super+1
 # shows tag 1 on all monitors, Super+2 tag 2, and so on (Mango's "synctag").
 {
   lib,
@@ -13,9 +13,9 @@
   ...
 }:
 let
-  # Super+1..5 show that tag on all monitors (last value 1 = synctag). No keys
+  # Super+1..6 show that tag on all monitors (last value 1 = synctag). No keys
   # to move a window to another tag: each tag has its own fixed apps.
-  tagBinds = map (n: "SUPER,${toString n},view,${toString n},1") (lib.range 1 5);
+  tagBinds = map (n: "SUPER,${toString n},view,${toString n},1") (lib.range 1 6);
 in
 {
   # Packages: grim, brightnessctl (below) + mango, greetd, tuigreet,
@@ -103,8 +103,8 @@ in
           settings = {
             # Monitors: per host, see hosts/<name>/default.nix
 
-            # Workspaces -> tags (1-5 on every monitor)
-            tag_num = 5;
+            # Workspaces -> tags (1-6 on every monitor)
+            tag_num = 6;
             tag_rule = [ "id:*,layout_name:tile" ];
 
             # Input
@@ -184,7 +184,7 @@ in
               "SUPER,Up,spawn,wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
               "SUPER,Down,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
             ]
-            ++ tagBinds; # workspaces 1-5, see top of file
+            ++ tagBinds; # workspaces 1-6, see top of file
 
             # Media keys (also work on the lock screen)
             bindl = [
