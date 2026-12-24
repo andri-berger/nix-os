@@ -9,8 +9,8 @@
 #   andriberger  ~/.ssh/id_ed25519        from secrets/ssh-<host>-andriberger.age
 {
   thinkpad = {
-    host = null;
-    andriberger = null;
+    host = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDPnigYPPTaBOFh52ezfnTGgDt7ZJNqeaOHU7HtjGtoy root@thinkpad";
+    andriberger = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJd007ZFUPx4KvYC7nMQpTaWFcMbFT3e202SAWwfOSpO andriberger@thinkpad";
   };
   thinktop = {
     host = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICQgbesrBiIsNPOUTO/yV6+zRkal+M3vhLUlT1BPg84f root@thinktop";
