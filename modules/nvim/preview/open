@@ -7,26 +7,6 @@ profil="${XDG_CACHE_HOME:-$HOME/.cache}/preview-firefox"
 mkdir -p "$profil"
 ln -sfn "$konfig/user.js" "$profil/user.js"
 ln -sfn "$konfig/chrome" "$profil/chrome"
-firefox --profile "$profil" --name typst-preview --new-window "$1" &
-ff=$!
-
-# Hyprland: once the preview window is there, give keyboard focus to the window
-# under the mouse pointer, so focus and pointer agree (follow_mouse = 1)
-if command -v hyprctl >/dev/null 2>&1; then
-  python3 - <<'PY' &
-import json, subprocess, time
-def hc(*a): return subprocess.run(["hyprctl", "-j", *a], capture_output=True, text=True).stdout
-for _ in range(40):                      # wait up to 10 s for the window
-    if any(c["class"] == "typst-preview" for c in json.loads(hc("clients"))): break
-    time.sleep(0.25)
-time.sleep(0.3)                          # let the tiling settle
-pos = json.loads(hc("cursorpos")); ws = json.loads(hc("activeworkspace"))["id"]
-for c in json.loads(hc("clients")):
-    (x, y), (w, h) = c["at"], c["size"]
-    if c["workspace"]["id"] == ws and x <= pos["x"] < x + w and y <= pos["y"] < y + h:
-        subprocess.run(["hyprctl", "dispatch", "focuswindow", "address:" + c["address"]],
-                       capture_output=True)
-        break
-PY
-fi
-wait "$ff"
+# Mango knows this window by its app id (typst-preview): it opens without
+# taking the focus from Neovim (window_rule in modules/mango.nix).
+exec firefox --profile "$profil" --name typst-preview --new-window "$1"

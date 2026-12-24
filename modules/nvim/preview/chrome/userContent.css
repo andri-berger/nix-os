@@ -9,6 +9,6 @@
   .typst-jump-ripple { display: none !important; }
   /* no mouse pointer over the preview (it is driven from Neovim) */
   * { cursor: none !important; }
-  /* thin, dark scrollbars like Chrome */
+  /* thin, dark scrollbars */
   * { scrollbar-width: thin; scrollbar-color: #555 transparent; }
 }

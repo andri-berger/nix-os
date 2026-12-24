@@ -1,4 +1,4 @@
-// Minimal Firefox profile for the Typst preview (like Chrome --app)
+// Minimal Firefox profile for the Typst preview (only the page, no browser UI)
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);  // load chrome/*.css
 // no first-run, welcome, update or default-browser prompts
 user_pref("browser.shell.checkDefaultBrowser", false);

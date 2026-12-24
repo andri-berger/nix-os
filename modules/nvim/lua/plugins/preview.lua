@@ -8,8 +8,7 @@ return {
     follow_cursor = false,   -- handled in options.lua (robust at line start)
     partial_rendering = true,
     invert_colors = 'always',
-    open_cmd = vim.fn.expand('~/.config/preview/open') .. ' %s',
-    -- open_cmd = 'google-chrome-stable --new-window --app=%s',
+    open_cmd = vim.fn.expand('~/.config/preview/open') .. ' %s',   -- Firefox, own profile
     dependencies_bin = {
       tinymist = 'tinymist',
     },
