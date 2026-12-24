@@ -143,8 +143,8 @@ in
           # thinkpad: still the thinktop's ID (copy error); put the real one in
           # once secrets/syncthing-thinkpad-*.age exist (README).
           devices = {
-            thinkpad.id = "XVHE5V4E-WG7SHVF-44X3373-FL6WUHQ-XAZFORF-D3V3CNY-Y6MREAF-SWDGFAC";
-            thinktop.id = "XVHE5V4E-WG7SHVF-44X3373-FL6WUHQ-XAZFORF-D3V3CNY-Y6MREAF-SWDGFAC";
+            thinkpad.id = "VHE5V4E-WG7SHVF-44X3373-FL6WUHQ-XAZFORF-D3V3CNY-Y6MREAF-SWDGFAC";
+            thinktop.id = "2ZOHELN-5T5U7X5-PDGGHZH-NKOHUM4-MMJUMWR-KNXWG6Q-VZK6QHA-GFG6GQ4";
           };
           folders = {
             # documents = {
