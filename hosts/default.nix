@@ -10,8 +10,21 @@ in
   # Packages: git (programs.git, below); the rest come from the modules
 
 
-  # No SSH server. The host key agenix decrypts with (/etc/ssh/ssh_host_ed25519_key)
-  # is put in place by hand (README), not created by sshd, so it doesn't need one.
+  # No SSH server, nothing listens. Only the host key file agenix decrypts with is
+  # created if it is missing, with the right name and permissions. On a fresh
+  # install, replace its contents with the key from KeePassXC (README). An
+  # existing key is never overwritten.
+  services.openssh = {
+    enable = false;
+    generateHostKeys = true;
+    hostKeys = [
+      {
+        type = "ed25519";
+        path = "/etc/ssh/ssh_host_ed25519_key";
+      }
+    ];
+  };
+
   hardware.graphics.enable = true;
   security.sudo.extraConfig = "Defaults timestamp_timeout=30";
 

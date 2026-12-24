@@ -33,13 +33,18 @@ secrets/                  agenix: keys.nix (public keys), agenix-rules.nix (who 
    cp /etc/nixos/hardware-configuration.nix hosts/thinkpad/
    grep stateVersion /etc/nixos/configuration.nix   # put this value in hosts/thinkpad/default.nix and hosts/user.nix
    ```
-3. Put the host key from KeePassXC in place, so agenix can decrypt the secrets:
-   ```sh
-   sudo install -D -m 600 <key file> /etc/ssh/ssh_host_ed25519_key
-   ```
-4. Switch to the flake:
+3. Switch to the flake:
    ```sh
    sudo nixos-rebuild switch --flake .#thinkpad --option experimental-features "nix-command flakes"
+   ```
+   This first switch ends with agenix errors, because it can't decrypt anything yet. It
+   also creates `/etc/ssh/ssh_host_ed25519_key` with a random key and the right permissions.
+4. Replace the contents of that file with the host key from KeePassXC, print its public
+   half (must match `<host>.host` in `secrets/keys.nix`) and switch again, now without errors:
+   ```sh
+   sudo nvim /etc/ssh/ssh_host_ed25519_key
+   sudo ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key | sudo tee /etc/ssh/ssh_host_ed25519_key.pub
+   sudo nixos-rebuild switch --flake .#thinkpad
    ```
 5. Commit and push `hosts/thinkpad/` (and the stateVersion changes).
 
@@ -63,12 +68,12 @@ Per host, everything that makes up its identity is decided here, not at install 
 
 | what | public half | private half |
 | --- | --- | --- |
-| SSH host key | `keys.nix` (`<host>.host`) | KeePassXC, put in place by hand |
+| SSH host key | `keys.nix` (`<host>.host`) | KeePassXC, pasted in by hand |
 | your SSH key | `keys.nix` (`<host>.andriberger`) | `ssh-<host>-andriberger.age` → `~/.ssh/id_ed25519` |
 | Syncthing device ID | `backup.nix` (`devices`) | `syncthing-<host>-{cert,key}.age` |
 
 The host key is the one thing restored by hand: with it agenix decrypts all the rest at
-boot. No SSH server runs, so nothing ever replaces it. Only `machine-id` is new on every install.
+boot. NixOS only creates the file if it is missing, never replaces it. Only `machine-id` is new on every install.
 
 Create the missing ones (example: thinkpad) on a machine whose user key is already in
 `keys.nix` (today: thinktop), in a folder outside the repo, e.g. `mkdir -m 700 /tmp/ids && cd /tmp/ids`:
@@ -89,7 +94,7 @@ nix shell nixpkgs#syncthing -c syncthing generate --home=st   # prints the devic
    rm -rf /tmp/ids
    ```
 4. Commit, push, then install thinkpad (see "Install a new machine"). If it already runs,
-   put its host key in place (step 3 there) and rebuild.
+   replace its host key (step 4 there).
 
 For a host that already has a key (e.g. your current `~/.ssh/id_ed25519` on thinktop),
 encrypt that one instead of creating a new one, so its public half in `keys.nix` stays.
