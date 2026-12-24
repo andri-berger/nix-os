@@ -20,7 +20,7 @@ modules/                  apps + external modules (each host lists the ones it u
   neovim.nix              Neovim: plugins from Nix, loaded by lazy.nvim; tinymist, typst treesitter (Home Manager)
   nvim/                   your Neovim Lua (init.lua, lua/, lsp/) + Typst preview window (preview/)
 secrets/                  agenix: keys.nix (public keys), agenix-rules.nix (who decrypts what) + *.age (encrypted)
-  backup.nix              agenix setup, nightly restic backup to S3, syncthing, KeePassXC, SSH keys
+  backup.nix              agenix setup, nightly restic backup to S3, syncthing, KeePassXC, SSH key
 ```
 
 ## Install a new machine
@@ -81,7 +81,6 @@ Per host, everything that makes up its identity is decided here, not at install 
 | --- | --- | --- |
 | SSH host key | `keys.nix` (`<host>.host`) | KeePassXC, `install.sh` asks for it |
 | your SSH key | `keys.nix` (`<host>.andriberger`) | `ssh-<host>-andriberger.age` → `~/.ssh/id_ed25519` |
-| root's SSH key | `keys.nix` (`<host>.root`) | `ssh-<host>-root.age` → `/root/.ssh/id_ed25519` |
 | Syncthing device ID | `backup.nix` (`devices`) | `syncthing-<host>-{cert,key}.age` |
 
 The host key is the one thing restored by hand: with it agenix decrypts all the rest at
@@ -92,17 +91,15 @@ Create the missing ones (example: thinkpad) on a machine whose user key is alrea
 ```sh
 ssh-keygen -t ed25519 -N "" -C root@thinkpad        -f host   # host key
 ssh-keygen -t ed25519 -N "" -C andriberger@thinkpad -f user   # your key
-ssh-keygen -t ed25519 -N "" -C root@thinkpad        -f root   # root's key
 nix shell nixpkgs#syncthing -c syncthing generate --home=st   # prints the device ID
 ```
 1. `host` (private) into KeePassXC, e.g. as entry "SSH host key thinkpad", key as note or attachment.
-2. The three `.pub` lines into `secrets/keys.nix`, the device ID into `backup.nix` (`thinkpad.id`).
+2. The two `.pub` lines into `secrets/keys.nix`, the device ID into `backup.nix` (`thinkpad.id`).
 3. Encrypt the rest, re-encrypt the old secrets for the new keys, delete the folder:
    ```sh
    cd ~/__nixos__/secrets && export RULES=agenix-rules.nix
    agenix -r                                          # new recipients
    agenix -e ssh-thinkpad-andriberger.age < /tmp/ids/user
-   agenix -e ssh-thinkpad-root.age        < /tmp/ids/root
    agenix -e syncthing-thinkpad-cert.age  < /tmp/ids/st/cert.pem
    agenix -e syncthing-thinkpad-key.age   < /tmp/ids/st/key.pem
    rm -rf /tmp/ids

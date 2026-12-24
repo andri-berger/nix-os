@@ -13,10 +13,9 @@
 #   3. passwords: KeePassXC + browser extension (Firefox). The .kdbx
 #      file is meant to live in a Syncthing folder (see folders below), phone
 #      included (KeePassDX / Keepass2Android open the same file).
-#   4. ssh keys: the same keys for you and root on every reinstall of this host
-#      (public halves in keys.nix), once these exist (README):
+#   4. ssh key: the same key for you on every reinstall of this host
+#      (public half in keys.nix), once this exists (README):
 #        secrets/ssh-<host>-andriberger.age  ~/.ssh/id_ed25519
-#        secrets/ssh-<host>-root.age         /root/.ssh/id_ed25519
 {
   config,
   lib,
@@ -31,13 +30,9 @@ let
   stCert = ./. + "/syncthing-${hostname}-cert.age";
   stKey = ./. + "/syncthing-${hostname}-key.age";
   stIdentity = builtins.pathExists stCert && builtins.pathExists stKey;
-  # SSH keys of this host (keys.nix) and the users that get one
-  sshKeys = (import ./keys.nix).${hostname};
-  sshUsers = [
-    "andriberger"
-    "root"
-  ];
-  sshSecret = user: ./. + "/ssh-${hostname}-${user}.age";
+  # Your SSH key on this host: public half (keys.nix), private half
+  sshKey = (import ./keys.nix).${hostname}.andriberger;
+  sshSecret = ./. + "/ssh-${hostname}-andriberger.age";
   # Super+Shift+V: go to the KeePassXC window, or start it first if it isn't running.
   show-keepassxc = pkgs.writeShellApplication {
     name = "show-keepassxc";
@@ -236,33 +231,26 @@ in
       };
     })
 
-    # 4. SSH keys (client only, there is no SSH server). The private key is a
-    # link to the decrypted secret in /run/agenix, readable only by its user.
+    # 4. SSH key (client only, there is no SSH server). The private key is a
+    # link to the decrypted secret in /run/agenix, readable only by you.
     {
-      age.secrets = lib.listToAttrs (
-        map (user: {
-          name = "ssh-${user}";
-          value = {
-            file = sshSecret user;
-            path = "${config.users.users.${user}.home}/.ssh/id_ed25519";
-            owner = user;
-            mode = "0400";
-          };
-        }) (lib.filter (user: builtins.pathExists (sshSecret user)) sshUsers)
-      );
+      age.secrets = lib.optionalAttrs (builtins.pathExists sshSecret) {
+        ssh-andriberger = {
+          file = sshSecret;
+          path = "/home/andriberger/.ssh/id_ed25519";
+          owner = "andriberger";
+          mode = "0400";
+        };
+      };
 
-      # ~/.ssh owned by its user (agenix creates it as root otherwise), and the
+      # ~/.ssh owned by you (agenix creates it as root otherwise), and the
       # public key next to the private one.
-      systemd.tmpfiles.rules = lib.concatMap (
-        user:
-        let
-          u = config.users.users.${user};
-        in
-        [ "d ${u.home}/.ssh 0700 ${user} ${u.group} -" ]
-        ++ lib.optional (
-          sshKeys.${user} != null
-        ) "L+ ${u.home}/.ssh/id_ed25519.pub - - - - ${pkgs.writeText "id_ed25519.pub" "${sshKeys.${user}}\n"}"
-      ) sshUsers;
+      systemd.tmpfiles.rules = [
+        "d /home/andriberger/.ssh 0700 andriberger users -"
+      ]
+      ++ lib.optional (
+        sshKey != null
+      ) "L+ /home/andriberger/.ssh/id_ed25519.pub - - - - ${pkgs.writeText "id_ed25519.pub" "${sshKey}\n"}";
     }
   ];
 }

@@ -21,7 +21,6 @@ let
   # A host's own identity: only that host + you, never another host.
   identity = host: {
     "ssh-${host}-andriberger.age".publicKeys = you ++ set [ keys.${host}.host ];
-    "ssh-${host}-root.age".publicKeys = you ++ set [ keys.${host}.host ];
     "syncthing-${host}-cert.age".publicKeys = you ++ set [ keys.${host}.host ];
     "syncthing-${host}-key.age".publicKeys = you ++ set [ keys.${host}.host ];
   };
