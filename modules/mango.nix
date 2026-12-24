@@ -69,7 +69,7 @@ in
             "mode=do-not-disturb".invisible = 1;
           };
         };
-        # Screen lock (colours from Stylix), on Super+L. Type the password, Enter.
+        # Screen lock (colours from Stylix), on Super+Shift+6. Type the password, Enter.
         programs.swaylock = {
           enable = true;
           settings = {
@@ -147,22 +147,28 @@ in
             default_master_factor = 0.5;
 
             bind = [
-              # System, mildest to most drastic. No idle timers: the machine
+              # System, most to least drastic. No idle timers: the machine
               # only locks, sleeps or turns off when you press one of these.
-              "SUPER+SHIFT,1,spawn,swaylock" # lock (also Super+L)
-              "SUPER+SHIFT,2,spawn,systemctl suspend" # sleep in RAM, wakes instantly
-              "SUPER+SHIFT,3,spawn,systemctl hibernate" # saved to disk, power off
-              "SUPER+SHIFT,4,spawn,systemctl reboot"
-              "SUPER+SHIFT,5,spawn,systemctl poweroff"
+              "SUPER+SHIFT,1,spawn,systemctl poweroff"
+              "SUPER+SHIFT,2,spawn,systemctl reboot"
+              "SUPER+SHIFT,3,quit" # log out (back to the login screen)
+              "SUPER+SHIFT,4,spawn,systemctl hibernate" # saved to disk, power off
+              "SUPER+SHIFT,5,spawn,systemctl suspend" # sleep in RAM, wakes instantly
+              "SUPER+SHIFT,6,spawn,swaylock" # lock
+
+              # Reserved, do nothing yet: replace `true` with a command
+              "SUPER,t,spawn,true"
+              "SUPER,g,spawn,true"
+              "SUPER,b,spawn,true"
 
               "NONE,Print,spawn_shell,grim ~/$(date +%s).png" # screenshot
 
-              # Windows and layout
-              "SUPER,l,spawn,swaylock"
               # Notifications (mako)
               "SUPER,n,spawn,makoctl dismiss"
               "SUPER+SHIFT,n,spawn,makoctl restore"
-              "SUPER,b,spawn,makoctl mode -t do-not-disturb"
+              "SUPER+SHIFT,b,spawn,makoctl mode -t do-not-disturb"
+
+              # Windows and layout
               "SUPER,q,killclient"
               "SUPER,r,togglemaximizescreen" # Hyprland: fullscreen, 1
               "SUPER,d,focusstack,prev"

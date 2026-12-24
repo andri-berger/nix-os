@@ -212,7 +212,7 @@ in
                 Security = {
                   LockDatabaseIdle = true;
                   LockDatabaseIdleSeconds = 600; # 10 min, same as swaylock
-                  LockDatabaseScreenLock = true; # lock with the screen (Super+L)
+                  LockDatabaseScreenLock = true; # lock with the screen (Super+Shift+6)
                   ClearClipboardTimeout = 20; # seconds
                 };
                 General = {
