@@ -37,9 +37,14 @@ secrets/                  agenix: keys.nix (public keys), agenix-rules.nix (who 
    ```sh
    sudo nixos-rebuild switch --flake .#thinkpad --option experimental-features "nix-command flakes"
    ```
-   This first switch ends with agenix errors, because it can't decrypt anything yet. It
-   also creates `/etc/ssh/ssh_host_ed25519_key` with a random key and the right permissions.
-4. Replace the contents of that file with the host key from KeePassXC, print its public
+   This first switch ends with agenix errors, because it can't decrypt anything yet. The
+   system is still built and active; only what needs secrets is missing until step 4:
+   Syncthing doesn't start (no cert/key), the backup fails, `~/.ssh/id_ed25519` is a dead link.
+   It also creates `/etc/ssh/ssh_host_ed25519_key` with a random key and the right permissions.
+4. Get the `.kdbx` onto this machine **without Syncthing** (it can't run yet, and with a
+   fresh identity the other host would reject it anyway): USB stick (udiskie mounts it
+   under `/run/media/andriberger/`), phone, or a download. Open it in KeePassXC (Super+B, installed by step 3).
+   Replace the contents of `/etc/ssh/ssh_host_ed25519_key` with the host key from KeePassXC, print its public
    half (must match `<host>.host` in `secrets/keys.nix`) and switch again, now without errors:
    ```sh
    sudo nvim /etc/ssh/ssh_host_ed25519_key

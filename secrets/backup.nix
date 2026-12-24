@@ -242,9 +242,12 @@ in
       };
 
       # ~/.ssh owned by you (agenix creates it as root otherwise), and the
-      # public key next to the private one.
+      # public key next to the private one. Same for ~/.config: on a fresh
+      # install Syncthing's key copy (runs as root) would create it before
+      # Home Manager does, and Home Manager then fails with "Permission denied".
       systemd.tmpfiles.rules = [
         "d /home/andriberger/.ssh 0700 andriberger users -"
+        "d /home/andriberger/.config 0755 andriberger users -"
       ]
       ++ lib.optional (
         sshKey != null
