@@ -65,7 +65,7 @@ in
             group-by = "app-name";
             # Critical stays until dismissed
             "urgency=critical".default-timeout = 0;
-            # Do not disturb: Super+B (makoctl mode -t do-not-disturb)
+            # Do not disturb: Super+Shift+B (makoctl mode -t do-not-disturb)
             "mode=do-not-disturb".invisible = 1;
           };
         };
@@ -159,7 +159,6 @@ in
               # Reserved, do nothing yet: replace `true` with a command
               "SUPER,t,spawn,true"
               "SUPER,g,spawn,true"
-              "SUPER,b,spawn,true"
 
               "NONE,Print,spawn_shell,grim ~/$(date +%s).png" # screenshot
 
@@ -181,8 +180,8 @@ in
               "SUPER,y,spawn,ghostty +new-window"
               "SUPER,x,spawn,firefox" # profile 1, see modules/browsers.nix
               "SUPER,c,spawn,firefox-profile2"
-              "SUPER+SHIFT,c,spawn,tor-browser"
-              # Super+Shift+V: KeePassXC, see secrets/backup.nix
+              "SUPER,v,spawn,tor-browser"
+              # Super+B: KeePassXC, see secrets/backup.nix
 
               # Monitors: Super+A/S focus the left/right screen, Super+W/E move the
               # window there, see hosts/<name>/default.nix.

@@ -33,7 +33,7 @@ let
   # Your SSH key on this host: public half (keys.nix), private half
   sshKey = (import ./keys.nix).${hostname}.andriberger;
   sshSecret = ./. + "/ssh-${hostname}-andriberger.age";
-  # Super+Shift+V: go to the KeePassXC window, or start it first if it isn't running.
+  # Super+B: go to the KeePassXC window, or start it first if it isn't running.
   show-keepassxc = pkgs.writeShellApplication {
     name = "show-keepassxc";
     runtimeInputs = [
@@ -174,8 +174,8 @@ in
         (
           { config, ... }:
           {
-            # Not started at login: Super+Shift+V starts it on tag 5 and shows
-            # it. The browser extension finds it from then on, until you close it.
+            # Not started at login: Super+B starts it on tag 5 and shows it. The
+            # browser extension finds it from then on, until you close it.
             systemd.user.services.keepassxc = {
               Unit = {
                 Description = "KeePassXC (for the browser extension)";
@@ -189,7 +189,7 @@ in
             };
             wayland.windowManager.mango.settings = {
               window_rule = [ "tags:5,is_open_silent:1,app_id:^org.keepassxc.KeePassXC$" ];
-              bind = [ "SUPER+SHIFT,v,spawn,${show-keepassxc}/bin/show-keepassxc" ];
+              bind = [ "SUPER,b,spawn,${show-keepassxc}/bin/show-keepassxc" ];
             };
 
             programs.keepassxc = {
