@@ -1,8 +1,8 @@
 # agenix: who can decrypt which secret. Public keys come from keys.nix.
 # Not imported by the system; used only by the `agenix` CLI, run from here
-# (agenix looks for secrets.nix by default, hence RULES):
-#   Create/edit a secret:  cd secrets && RULES=agenix-rules.nix agenix -e example.age
-#   After adding a key:    cd secrets && RULES=agenix-rules.nix agenix -r   (re-encrypts everything)
+# (backup.nix sets RULES to this file; agenix would look for secrets.nix otherwise):
+#   Create/edit a secret:  cd secrets && agenix -e example.age
+#   After adding a key:    cd secrets && agenix -r   (re-encrypts everything)
 # Rules for files that don't exist yet are fine: -r skips them.
 let
   keys = import ./keys.nix;

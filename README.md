@@ -4,7 +4,6 @@
 
 ```
 flake.nix                 inputs (nixpkgs, home-manager, agenix, stylix, mango) + hosts
-install.sh                install a host from the ISO without Calamares (see below)
 hosts/user.nix            your user (name set here, same on every host) + Home Manager (loads cli.nix, viewers.nix, yazi.nix, neovim.nix), zsh as login shell
 hosts/services.nix        NetworkManager, PipeWire, keyd, udiskie (USB automount)
 hosts/default.nix         NixOS internals for every host: boot, Nix (flakes, GC, store optimisation, daily auto-upgrade), systemd, locale
@@ -34,42 +33,27 @@ secrets/                  agenix: keys.nix (public keys), agenix-rules.nix (who 
    cp /etc/nixos/hardware-configuration.nix hosts/thinkpad/
    grep stateVersion /etc/nixos/configuration.nix   # put this value in hosts/thinkpad/default.nix and hosts/user.nix
    ```
-3. Switch to the flake:
+3. Put the host key from KeePassXC in place, so agenix can decrypt the secrets:
+   ```sh
+   sudo install -D -m 600 <key file> /etc/ssh/ssh_host_ed25519_key
+   ```
+4. Switch to the flake:
    ```sh
    sudo nixos-rebuild switch --flake .#thinkpad --option experimental-features "nix-command flakes"
    ```
-4. Commit and push `hosts/thinkpad/` (and the stateVersion changes).
+5. Commit and push `hosts/thinkpad/` (and the stateVersion changes).
 
 The config uses systemd-boot (in `hosts/default.nix`). If the installer set up GRUB, change it there first.
-
-### Without Calamares (no mouse): install over SSH
-
-Boot the NixOS ISO on the new machine, then on its keyboard (Ctrl+Alt+T for a terminal):
-```sh
-passwd                      # password for the live user "nixos"
-sudo systemctl start sshd
-ip -br a                    # note the IP
-```
-From another machine (`ssh nixos@<ip>`), check the disk name, then run `install.sh` from this repo:
-```sh
-lsblk                       # e.g. /dev/nvme0n1
-curl -LO https://raw.githubusercontent.com/<you>/<repo>/main/install.sh
-sudo bash install.sh thinktop /dev/nvme0n1          # or add --luks for disk encryption
-```
-It erases the disk (asks first): 1 GiB EFI + ext4 root (inside LUKS with `--luks`), takes over
-the generated hardware config, asks for the SSH host key (paste it from KeePassXC; a host
-without one in `secrets/keys.nix` gets a new key), installs the flake and asks for your
-user's password. At the end it prints what to commit.
 
 ## Secrets (agenix)
 
 The repo is public, so secrets are only ever committed **encrypted** (`secrets/*.age`).
 `secrets/keys.nix` lists the **public** SSH keys, `secrets/agenix-rules.nix` who may
 decrypt which secret. Private keys never go into the repo; `.gitignore` blocks everything
-else in `secrets/`. The `agenix` CLI looks for `secrets.nix`, so always run it as
-`RULES=agenix-rules.nix agenix ...` from `secrets/` (or `export RULES=agenix-rules.nix`).
+else in `secrets/`. Run the `agenix` command from `secrets/`; `backup.nix` sets `RULES` so
+that it finds `agenix-rules.nix` (elsewhere: `export RULES=agenix-rules.nix` first).
 
-Add a secret: list it in `agenix-rules.nix`, run `RULES=agenix-rules.nix agenix -e <name>.age`,
+Add a secret: list it in `agenix-rules.nix`, run `agenix -e <name>.age`,
 then use it in a module with
 `age.secrets.<name>.file = ../secrets/<name>.age;` (decrypted to `/run/agenix/<name>`).
 
@@ -79,7 +63,7 @@ Per host, everything that makes up its identity is decided here, not at install 
 
 | what | public half | private half |
 | --- | --- | --- |
-| SSH host key | `keys.nix` (`<host>.host`) | KeePassXC, `install.sh` asks for it |
+| SSH host key | `keys.nix` (`<host>.host`) | KeePassXC, put in place by hand |
 | your SSH key | `keys.nix` (`<host>.andriberger`) | `ssh-<host>-andriberger.age` → `~/.ssh/id_ed25519` |
 | Syncthing device ID | `backup.nix` (`devices`) | `syncthing-<host>-{cert,key}.age` |
 
@@ -97,16 +81,15 @@ nix shell nixpkgs#syncthing -c syncthing generate --home=st   # prints the devic
 2. The two `.pub` lines into `secrets/keys.nix`, the device ID into `backup.nix` (`thinkpad.id`).
 3. Encrypt the rest, re-encrypt the old secrets for the new keys, delete the folder:
    ```sh
-   cd ~/__nixos__/secrets && export RULES=agenix-rules.nix
+   cd ~/__nixos__/secrets
    agenix -r                                          # new recipients
    agenix -e ssh-thinkpad-andriberger.age < /tmp/ids/user
    agenix -e syncthing-thinkpad-cert.age  < /tmp/ids/st/cert.pem
    agenix -e syncthing-thinkpad-key.age   < /tmp/ids/st/key.pem
    rm -rf /tmp/ids
    ```
-4. Commit, push, then (re)install thinkpad with `install.sh`, or on the running machine
-   put the host key in place first and rebuild:
-   `sudo install -m 600 <key from KeePassXC> /etc/ssh/ssh_host_ed25519_key`.
+4. Commit, push, then install thinkpad (see "Install a new machine"). If it already runs,
+   put its host key in place (step 3 there) and rebuild.
 
 For a host that already has a key (e.g. your current `~/.ssh/id_ed25519` on thinktop),
 encrypt that one instead of creating a new one, so its public half in `keys.nix` stays.
@@ -134,10 +117,19 @@ The ID comes from `~/.config/syncthing/{cert,key}.pem`, stored per host as
 machine that already syncs, encrypt its existing files instead of generating new ones):
 ```sh
 cd ~/__nixos__/secrets
-RULES=agenix-rules.nix agenix -e syncthing-thinktop-cert.age < ~/.config/syncthing/cert.pem
-RULES=agenix-rules.nix agenix -e syncthing-thinktop-key.age  < ~/.config/syncthing/key.pem
+agenix -e syncthing-thinktop-cert.age < ~/.config/syncthing/cert.pem
+agenix -e syncthing-thinktop-key.age  < ~/.config/syncthing/key.pem
 ```
 `secrets/backup.nix` uses them as soon as both files exist.
+
+Read a machine's ID from its two secrets (for `devices` in `backup.nix`), without that machine:
+```sh
+d=$(mktemp -d -p "$XDG_RUNTIME_DIR")   # in memory, not on disk
+agenix -d syncthing-thinkpad-cert.age > "$d/cert.pem"
+agenix -d syncthing-thinkpad-key.age  > "$d/key.pem"
+nix shell nixpkgs#syncthing -c syncthing device-id --home="$d"
+rm -r "$d"
+```
 
 ## Automatic updates
 

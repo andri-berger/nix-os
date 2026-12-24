@@ -3,9 +3,9 @@
 # backup.nix (writes the .pub files). null = not created yet (README).
 #
 # The private halves:
-#   host         /etc/ssh/ssh_host_ed25519_key, kept in KeePassXC; install.sh asks
-#                for it. Nothing else creates it (no SSH server), so it survives
-#                reinstalls, and with it agenix can decrypt everything below.
+#   host         /etc/ssh/ssh_host_ed25519_key, kept in KeePassXC and put in
+#                place by hand on a fresh install. Nothing else creates it (no SSH
+#                server), and with it agenix can decrypt everything below.
 #   andriberger  ~/.ssh/id_ed25519        from secrets/ssh-<host>-andriberger.age
 {
   thinkpad = {

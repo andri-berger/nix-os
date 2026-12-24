@@ -11,7 +11,7 @@ in
 
 
   # No SSH server. The host key agenix decrypts with (/etc/ssh/ssh_host_ed25519_key)
-  # is created by install.sh, not by sshd, so it doesn't need one.
+  # is put in place by hand (README), not created by sshd, so it doesn't need one.
   hardware.graphics.enable = true;
   security.sudo.extraConfig = "Defaults timestamp_timeout=30";
 

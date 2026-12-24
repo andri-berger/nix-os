@@ -69,6 +69,9 @@ in
       environment.systemPackages = [
         inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
+      # The agenix command reads its rules from here instead of secrets.nix
+      # (relative path: run it in secrets/).
+      environment.variables.RULES = "agenix-rules.nix";
       age.identityPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
       # Another secret: age.secrets.<name>.file = ./<name>.age;
     }
