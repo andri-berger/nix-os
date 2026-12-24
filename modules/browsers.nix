@@ -1,11 +1,65 @@
 # Browsers for every host: Firefox (+ Vimium, uBlock Origin), Tor Browser,
 # plus Claude Code (CLI).
 { lib, pkgs, ... }:
+let
+  # Bookmarks: a fixed folder on the bookmarks toolbar, in every profile. It sits
+  # next to the bookmarks you add in Firefox itself and never touches those.
+  # This repo is public, so these are too.
+  bookmarks = [
+    {
+      name = "Folder 1";
+      children = [
+        {
+          name = "Entry 1";
+          url = "https://example.com/1";
+        }
+        {
+          name = "Entry 2";
+          url = "https://example.com/2";
+        }
+      ];
+    }
+    {
+      name = "Entry 3"; # directly in the managed folder
+      url = "https://example.com/3";
+    }
+  ];
+
+  # Two Firefox profiles, each with its own settings, history and logins. They run
+  # side by side: profile 1 on tag 5 (Super+X), profile 2 on tag 6 (Super+C).
+  # Settings are any from about:config, e.g. "browser.startup.page" = 3; (reopen last tabs)
+
+  # Profile 1: the one Firefox always had. Its settings only apply once
+  # profile1Dir is filled in: about:support, "Profile Directory", without
+  # /home/<you>/, e.g. ".config/mozilla/firefox/ab12cd34.default"
+  profile1Dir = null;
+  profile1Settings = {
+  };
+
+  # Profile 2: `firefox-profile2`
+  profile2Dir = ".local/share/firefox-profile2";
+  profile2Settings = {
+  };
+
+  firefox-profile2 = pkgs.writeShellScriptBin "firefox-profile2" ''
+    exec firefox --profile "$HOME/${profile2Dir}" "$@"
+  '';
+
+  # Firefox reads user.js in the profile folder at every start.
+  userJs = settings: {
+    text = lib.concatStrings (
+      lib.mapAttrsToList (name: value: ''
+        user_pref(${builtins.toJSON name}, ${builtins.toJSON value});
+      '') settings
+    );
+  };
+in
 {
-  # Packages: tor-browser, claude-code (below) + firefox (programs.firefox)
+  # Packages: tor-browser, claude-code, firefox-profile2 (below) + firefox (programs.firefox)
   environment.systemPackages = with pkgs; [
     tor-browser # no NixOS module exists for it, so just the package
     claude-code # Claude Code CLI: run `claude` in a project folder
+    firefox-profile2
   ];
 
   # Unfree packages allowed by name (everything else stays free-only).
@@ -21,6 +75,7 @@
       DisableTelemetry = true;
       DisableFirefoxStudies = true;
       DisablePocket = true;
+      ManagedBookmarks = [ { toplevel_name = "Bookmarks"; } ] ++ bookmarks; # folder name on the toolbar
       ExtensionSettings = {
 # addon/internet_archive_downloader
 # Vimium
@@ -36,4 +91,19 @@
       };
     };
   };
+
+  warnings = lib.optional (
+    profile1Dir == null && profile1Settings != { }
+  ) "modules/browsers.nix: profile1Settings has no effect until profile1Dir is set.";
+
+  home-manager.sharedModules = [
+    {
+      home.file = {
+        "${profile2Dir}/user.js" = userJs profile2Settings;
+      }
+      // lib.optionalAttrs (profile1Dir != null) {
+        "${profile1Dir}/user.js" = userJs profile1Settings;
+      };
+    }
+  ];
 }

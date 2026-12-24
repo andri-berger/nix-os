@@ -179,9 +179,10 @@ in
               # via D-Bus), which `nixos-rebuild switch` reloads with the new config.
               # A plain `ghostty` would start its own process that never gets reloaded.
               "SUPER,y,spawn,ghostty +new-window"
-              "SUPER,x,spawn,firefox"
-              "SUPER,c,spawn,tor-browser"
-              # Super+V: KeePassXC, see secrets/backup.nix
+              "SUPER,x,spawn,firefox" # profile 1, see modules/browsers.nix
+              "SUPER,c,spawn,firefox-profile2"
+              "SUPER+SHIFT,c,spawn,tor-browser"
+              # Super+Shift+V: KeePassXC, see secrets/backup.nix
 
               # Monitors: Super+A/S focus the left/right screen, Super+W/E move the
               # window there, see hosts/<name>/default.nix.

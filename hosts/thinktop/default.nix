@@ -86,7 +86,7 @@ let
       place "$left" 3 ghostty ghostty +new-window
       place "$left" 4 ghostty ghostty +new-window
       place "$left" 5 firefox firefox
-      place "$left" 6 firefox firefox --new-window
+      place "$left" 6 firefox firefox-profile2
 
       mmsg dispatch "focusmon,$right"
       place "$right" 1 ghostty "''${nvim[@]}" nvim-1
@@ -94,7 +94,7 @@ let
       place "$right" 3 ghostty ghostty +new-window
       place "$right" 4 ghostty ghostty +new-window
       place "$right" 5 firefox firefox --new-window
-      place "$right" 6 firefox firefox --new-window
+      place "$right" 6 firefox firefox-profile2 --new-window
     '';
   };
 in
