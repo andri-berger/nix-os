@@ -4,18 +4,16 @@
 
 ```
 flake.nix                 inputs (nixpkgs, home-manager, agenix, stylix, mango) + hosts
-hosts/user.nix            your user (name set here, same on every host) + Home Manager (loads cli.nix, viewers.nix, yazi.nix, neovim.nix), zsh as login shell
+hosts/user.nix            your user (name set here, same on every host) + Home Manager (loads cli.nix, neovim.nix), zsh as login shell
 hosts/services.nix        NetworkManager, PipeWire, keyd, udiskie (USB automount)
 hosts/default.nix         NixOS internals for every host: boot, Nix (flakes, GC, store optimisation, daily auto-upgrade), systemd, locale
 hosts/thinkpad/           laptop config + hardware-configuration.nix
 hosts/thinktop/           thinktop (stationary PC) config + hardware-configuration.nix
 modules/                  apps + external modules (each host lists the ones it uses)
-  browsers.nix            Firefox, Tor Browser (+ Vimium)
+  browsers.nix            Firefox, Tor Browser (+ Vimium); viewers: mpv, zathura, swayimg, wpaperd
   mango.nix               MangoWC compositor + greetd/tuigreet login: monitors, keybinds, look (from the old hyprland.conf)
   theme.nix               Stylix colours (Tokyo Night), cursor, default + extra fonts, "Terminal" font alias
-  cli.nix                 shell (zsh + starship) + CLI tools: git, fzf, ripgrep, fd, zoxide, bat, eza, typst (Home Manager)
-  viewers.nix             ghostty, mpv, zathura, swayimg, wpaperd (Home Manager)
-  yazi.nix                yazi file manager (`y`): openers, duckdb previews, auto-layout (Home Manager)
+  cli.nix                 shell (zsh + starship), Ghostty, yazi (`y`) + CLI tools: git, fzf, ripgrep, fd, zoxide, bat, eza, typst (Home Manager)
   neovim.nix              Neovim: plugins from Nix, loaded by lazy.nvim; tinymist, typst treesitter (Home Manager)
   nvim/                   your Neovim Lua (init.lua, lua/, lsp/) + Typst preview window (preview/)
 secrets/                  agenix: keys.nix (public keys), agenix-rules.nix (who decrypts what) + *.age (encrypted)

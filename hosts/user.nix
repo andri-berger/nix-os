@@ -26,8 +26,6 @@ in
     users.${username} = {
       imports = [
         ../modules/cli.nix
-        ../modules/viewers.nix
-        ../modules/yazi.nix
         ../modules/neovim.nix
       ];
       # Keep in sync with system.stateVersion when first installed; don't bump later.

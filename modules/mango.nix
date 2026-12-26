@@ -55,7 +55,7 @@ in
           };
         };
 
-        # wpaperd: already enabled in viewers.nix
+        # wpaperd: already enabled in browsers.nix
         # Apply new settings right after `nixos-rebuild switch`. Mango's own auto
         # reload misses them: it watches the old file in /nix/store, which never
         # changes, instead of the link in ~/.config.
@@ -121,7 +121,7 @@ in
               "SUPER+SHIFT,4,spawn,systemctl hibernate"
               "SUPER+SHIFT,5,spawn,systemctl suspend"
               "SUPER+SHIFT,6,spawn,swaylock"
-              # Super+T / Super+G stay free: Ghostty scrolls with them (viewers.nix)
+              # Super+T / Super+G stay free: Ghostty scrolls with them (cli.nix)
 
               "SUPER,q,killclient"
               "SUPER,r,togglemaximizescreen"

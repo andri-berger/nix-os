@@ -1,5 +1,5 @@
-# Browsers for every host: Firefox (+ Vimium, uBlock Origin), Tor Browser,
-# plus Claude Code (CLI).
+# Browsers and viewers for every host: Firefox (+ Vimium, uBlock Origin), Tor
+# Browser, Claude Code (CLI); mpv, zathura, swayimg, wpaperd (via Home Manager).
 { lib, pkgs, ... }:
 let
   # Bookmarks: a fixed folder on the bookmarks toolbar, in every profile. It sits
@@ -103,6 +103,55 @@ in
       }
       // lib.optionalAttrs (profile1Dir != null) {
         "${profile1Dir}/user.js" = userJs profile1Settings;
+      };
+    }
+    # Viewers: video, PDF, images and wallpaper (Home Manager, colours from Stylix)
+    {
+      programs.mpv = {
+        enable = true;
+        config = {
+          osc = "no";
+          osd-bar = "no";
+          force-window = "immediate";
+          osd-level = 0;
+        };
+      };
+
+      programs.zathura = {
+        enable = true;
+        options = {
+          selection-clipboard = "clipboard";
+          adjust-open = "best-fit";
+          font = "monospace 12";
+          recolor = false;
+          scroll-step = 50;
+          zoom-step = 10;
+          window-title-basename = true;
+        };
+      };
+
+      programs.swayimg = {
+        enable = true;
+        initLua = ''
+          swayimg.decoration = false
+          swayimg.text.visible = false
+          swayimg.viewer.on_key("q", function() swayimg.exit() end)
+          swayimg.gallery.on_key("q", function() swayimg.exit() end)
+        '';
+      };
+
+      services.wpaperd = {
+        enable = true;
+        settings = {
+          default = {
+            path = "/home/andriberger-3/00 Asset/";
+            mode = "center";
+            duration = "60s";
+            sorting = "random";
+            transition-time = 200;
+            group = 1;
+          };
+        };
       };
     }
   ];
