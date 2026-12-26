@@ -2,16 +2,11 @@
 # Home Manager module, imported from hosts/user.nix. Colours come from Stylix.
 # Start it with `y`: when you quit, the shell stays in the folder you were in.
 { pkgs, ... }:
-let
-  # duckdb previews for table-like files
-  duckdbFiles = [ "*.csv" "*.tsv" "*.parquet" "*.xlsx" "*.db" "*.duckdb" ];
-in
 {
-  # Packages: yazi (programs.yazi) + only for yazi: duckdb and preview helpers
+  # Packages: yazi (programs.yazi) + only for yazi: preview helpers
   programs.yazi = {
     enable = true;
     extraPackages = with pkgs; [
-      duckdb # duckdb plugin
       ffmpegthumbnailer # video thumbnails
       poppler-utils # PDF previews
       _7zz # archive previews
@@ -23,10 +18,6 @@ in
 
     plugins = {
       no-status = pkgs.yaziPlugins.no-status; # hides the status bar (set up below)
-      duckdb = {
-        package = pkgs.yaziPlugins.duckdb; # previews CSV, Parquet, Excel, databases
-        setup = true;
-      };
     };
 
     initLua = ''
@@ -93,23 +84,9 @@ in
           { url = "*"; use = "text"; }
         ];
       };
-
-      plugin = {
-        prepend_previewers = map (url: { inherit url; run = "duckdb"; }) duckdbFiles;
-        prepend_preloaders = map (url: {
-          inherit url;
-          run = "duckdb";
-          multi = false;
-        }) (pkgs.lib.remove "*.db" (pkgs.lib.remove "*.duckdb" duckdbFiles));
-      };
     };
 
     keymap.mgr.prepend_keymap = [
-      { on = [ "g" "o" ]; run = "plugin duckdb -open"; desc = "Open with duckdb"; }
-      { on = [ "g" "u" ]; run = "plugin duckdb -ui"; desc = "Open with duckdb UI"; }
-      # Scroll duckdb previews sideways (replaces back/forward on H/L):
-      # { on = "H"; run = "plugin duckdb -1"; desc = "duckdb: scroll left"; }
-      # { on = "L"; run = "plugin duckdb +1"; desc = "duckdb: scroll right"; }
       # { on = [ "g" "f" ]; run = ''search_do --via=fd --args="-tf -d3"''; }
     ];
   };

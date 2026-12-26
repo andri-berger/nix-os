@@ -2,7 +2,6 @@
 # imported from hosts/user.nix.
 { pkgs, ... }:
 {
-  # Packages: ghostty, mpv, zathura, swayimg, wpaperd (programs.* / services.*)
 
   programs.ghostty = {
     enable = true;
@@ -14,7 +13,6 @@
       keybind = [
         "super+t=scroll_page_lines:-1"
         "super+g=scroll_page_lines:1"
-        "super+z=write_scrollback_file:open" # scrollback in the text editor (testing)
       ];
     };
   };
@@ -42,7 +40,6 @@
     };
   };
 
-  # Just the image: no title bar, no info text (t shows it), q quits like mpv/zathura
   programs.swayimg = {
     enable = true;
     initLua = ''
