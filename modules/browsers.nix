@@ -12,35 +12,35 @@ let
         {
           name = "Amazon";
           url = "https://amazon.de";
-        },
+        }
         {
           name = "Archive";
           url = "https://archive.org";
-        },
+        }
         {
           name = "Booklooker";
           url = "https://booklooker.de";
-        },
+        }
         {
           name = "DWDS";
           url = "https://dwds.de.org";
-        },:
+        }
         {
           name = "Github";
           url = "https://github.com/andri-berger";
-        },
+        }
         {
           name = "Perlentaucher";
           url = "https://perlentaucher.de";
-        },
+        }
         {
           name = "Wikipedia";
           url = "https://wikipedia.de";
-        },
+        }
         {
           name = "Zvab";
           url = "https://zvab.de.org";
-        },
+        }
         {
           name = "Search Nixos";
           url = "https://search.nixos.org";
