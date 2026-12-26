@@ -7,15 +7,43 @@ let
   # This repo is public, so these are too.
   bookmarks = [
     {
-      name = "Folder 1";
+      name = "Literature";
       children = [
         {
-          name = "Entry 1";
-          url = "https://example.com/1";
-        }
+          name = "Amazon";
+          url = "https://amazon.de";
+        },
         {
-          name = "Entry 2";
-          url = "https://example.com/2";
+          name = "Archive";
+          url = "https://archive.org";
+        },
+        {
+          name = "Booklooker";
+          url = "https://booklooker.de";
+        },
+        {
+          name = "DWDS";
+          url = "https://dwds.de.org";
+        },:
+        {
+          name = "Github";
+          url = "https://github.com/andri-berger";
+        },
+        {
+          name = "Perlentaucher";
+          url = "https://perlentaucher.de";
+        },
+        {
+          name = "Wikipedia";
+          url = "https://wikipedia.de";
+        },
+        {
+          name = "Zvab";
+          url = "https://zvab.de.org";
+        },
+        {
+          name = "Search Nixos";
+          url = "https://search.nixos.org";
         }
       ];
     }
@@ -66,15 +94,13 @@ in
       DisableTelemetry = true;
       DisableFirefoxStudies = true;
       DisablePocket = true;
-      ManagedBookmarks = [ { toplevel_name = "Bookmarks"; } ] ++ bookmarks; # folder name on the toolbar
+      ManagedBookmarks = [ { toplevel_name = "Bookmarks"; } ] ++ bookmarks;
       ExtensionSettings = {
 # addon/internet_archive_downloader
-# Vimium
         "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
         };
-# uBlock Origin (ad blocker)
         "uBlock0@raymondhill.net" = {
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
