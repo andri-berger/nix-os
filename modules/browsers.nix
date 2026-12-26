@@ -23,7 +23,7 @@ let
         }
         {
           name = "DWDS";
-          url = "https://dwds.de.org";
+          url = "https://dwds.de";
         }
         {
           name = "Github";
@@ -39,13 +39,17 @@ let
         }
         {
           name = "Zvab";
-          url = "https://zvab.de.org";
+          url = "https://zvab.de";
         }
         {
           name = "Search Nixos";
           url = "https://search.nixos.org";
         }
-      ];
+        {
+          name = "Manual Nixos";
+          url = "https://nixos.org";
+        }
+       ];
     }
   ];
 

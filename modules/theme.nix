@@ -4,19 +4,6 @@
 # Change the look here; don't set colours in the individual programs.
 { inputs, pkgs, ... }:
 let
-  # URW base35 fonts (Nimbus Mono PS / Sans / Roman), not packaged in nixpkgs.
-  urw-base35-fonts = pkgs.runCommand "urw-base35-fonts" { } ''
-    mkdir -p $out/share/fonts/opentype
-    cp ${
-      pkgs.fetchFromGitHub {
-        owner = "ArtifexSoftware";
-        repo = "urw-base35-fonts";
-        tag = "20200910";
-        hash = "sha256-YQl5IDtodcbTV3D6vtJi7CwxVtHHl58fG6qCAoSaP4U=";
-      }
-    }/fonts/*.otf $out/share/fonts/opentype/
-  '';
-
   # Light or dark: switch only this. It picks the matching scheme (all colours,
   # incl. Ghostty, yazi, bat, fzf, Neovim) and tells GTK/Qt apps which to prefer.
   # Other schemes: ls $(nix build --print-out-paths nixpkgs#base16-schemes)/share/themes
@@ -29,8 +16,8 @@ in
 {
   imports = [ inputs.stylix.nixosModules.stylix ];
 
-  # Packages: these extra fonts (system-wide) + via Stylix: urw-base35-fonts
-  # (above), bibata-cursors, base16-schemes
+  # Packages: these extra fonts (system-wide) + via Stylix: gyre-fonts,
+  # bibata-cursors, base16-schemes
   fonts.packages = with pkgs; [
     jetbrains-mono
     fira-code
@@ -54,18 +41,20 @@ in
       name = "Bibata-Modern-Ice";
       size = 24;
     };
+    # TeX Gyre: the URW designs (Courier, Helvetica, Times clones), extended
+    # with more characters and better kerning.
     fonts = {
       monospace = {
-        package = urw-base35-fonts;
-        name = "Nimbus Mono PS";
+        package = pkgs.gyre-fonts;
+        name = "TeX Gyre Cursor";
       };
       sansSerif = {
-        package = urw-base35-fonts;
-        name = "Nimbus Sans";
+        package = pkgs.gyre-fonts;
+        name = "TeX Gyre Heros";
       };
       serif = {
-        package = urw-base35-fonts;
-        name = "Nimbus Roman";
+        package = pkgs.gyre-fonts;
+        name = "TeX Gyre Termes";
       };
     };
   };
