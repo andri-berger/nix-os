@@ -2,8 +2,7 @@
 # imported from hosts/user.nix.
 { pkgs, ... }:
 {
-  # Packages: swayimg (below) + ghostty, mpv, zathura, wpaperd (programs.* / services.*)
-  home.packages = [ pkgs.swayimg ]; # image viewer (default config)
+  # Packages: ghostty, mpv, zathura, swayimg, wpaperd (programs.* / services.*)
 
   programs.ghostty = {
     enable = true;
@@ -13,8 +12,9 @@
       mouse-hide-while-typing = true;
       font-family = "Terminal";
       keybind = [
-        "ctrl+shift+k=scroll_page_lines:-1"
-        "ctrl+shift+j=scroll_page_lines:1"
+        "super+t=scroll_page_lines:-1"
+        "super+g=scroll_page_lines:1"
+        "super+z=write_scrollback_file:open" # scrollback in the text editor (testing)
       ];
     };
   };
@@ -24,8 +24,8 @@
     config = {
       osc = "no";
       osd-bar = "no";
-      osd-level = 0;
       force-window = "immediate";
+      osd-level = 0;
     };
   };
 
@@ -33,13 +33,24 @@
     enable = true;
     options = {
       selection-clipboard = "clipboard";
-      recolor = false;
+      adjust-open = "best-fit";
       font = "monospace 12";
+      recolor = false;
       scroll-step = 50;
       zoom-step = 10;
       window-title-basename = true;
-      adjust-open = "best-fit";
     };
+  };
+
+  # Just the image: no title bar, no info text (t shows it), q quits like mpv/zathura
+  programs.swayimg = {
+    enable = true;
+    initLua = ''
+      swayimg.decoration = false
+      swayimg.text.visible = false
+      swayimg.viewer.on_key("q", function() swayimg.exit() end)
+      swayimg.gallery.on_key("q", function() swayimg.exit() end)
+    '';
   };
 
   services.wpaperd = {
@@ -47,11 +58,11 @@
     settings = {
       default = {
         path = "/home/andriberger-3/00 Asset/";
-        group = 1;
         mode = "center";
         duration = "60s";
         sorting = "random";
         transition-time = 200;
+        group = 1;
       };
     };
   };

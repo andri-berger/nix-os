@@ -121,8 +121,7 @@ in
               "SUPER+SHIFT,4,spawn,systemctl hibernate"
               "SUPER+SHIFT,5,spawn,systemctl suspend"
               "SUPER+SHIFT,6,spawn,swaylock"
-              "SUPER,t,spawn,true"
-              "SUPER,g,spawn,true"
+              # Super+T / Super+G stay free: Ghostty scrolls with them (viewers.nix)
 
               "SUPER,q,killclient"
               "SUPER,r,togglemaximizescreen"
