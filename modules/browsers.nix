@@ -19,15 +19,7 @@ let
         }
       ];
     }
-    {
-      name = "Entry 3"; # directly in the managed folder
-      url = "https://example.com/3";
-    }
   ];
-
-  # Two Firefox profiles, each with its own settings, history and logins. They run
-  # side by side: profile 1 on tag 5 (Super+X), profile 2 on tag 6 (Super+C).
-  # Settings are any from about:config, e.g. "browser.startup.page" = 3; (reopen last tabs)
 
   # Profile 1: the one Firefox always had. Its settings only apply once
   # profile1Dir is filled in: about:support, "Profile Directory", without
@@ -55,10 +47,9 @@ let
   };
 in
 {
-  # Packages: tor-browser, claude-code, firefox-profile2 (below) + firefox (programs.firefox)
   environment.systemPackages = with pkgs; [
-    tor-browser # no NixOS module exists for it, so just the package
-    claude-code # Claude Code CLI: run `claude` in a project folder
+    tor-browser
+    claude-code
     firefox-profile2
   ];
 
@@ -105,7 +96,7 @@ in
         "${profile1Dir}/user.js" = userJs profile1Settings;
       };
     }
-    # Viewers: video, PDF, images and wallpaper (Home Manager, colours from Stylix)
+
     {
       programs.mpv = {
         enable = true;

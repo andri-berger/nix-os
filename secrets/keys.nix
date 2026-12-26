@@ -1,4 +1,3 @@
-# Public SSH keys of every host and user, the one place they are listed.
 # Not secret. Read by agenix-rules.nix (who may decrypt what) and by
 # backup.nix (writes the .pub files). null = not created yet (README).
 #

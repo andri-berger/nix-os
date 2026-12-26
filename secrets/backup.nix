@@ -33,7 +33,6 @@ let
   # Your SSH key on this host: public half (keys.nix), private half
   sshKey = (import ./keys.nix).${hostname}.andriberger;
   sshSecret = ./. + "/ssh-${hostname}-andriberger.age";
-  # Super+B: go to the KeePassXC window, or start it first if it isn't running.
   show-keepassxc = pkgs.writeShellApplication {
     name = "show-keepassxc";
     runtimeInputs = [
@@ -104,12 +103,11 @@ in
           "--tag scripted"
           "--keep-daily 7"
           "--keep-weekly 4"
-          "--keep-monthly 6"
-          "--keep-yearly 1"
+          "--keep-monthly 1"
         ];
 
         timerConfig = {
-          OnCalendar = "00:15";
+          OnCalendar = "00:00";
           Persistent = true;
         };
         progressFps = 1;

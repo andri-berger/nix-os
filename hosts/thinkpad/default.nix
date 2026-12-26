@@ -16,17 +16,14 @@
 
   # Packages (all via services.*/hardware.*): upower, tlp, bluez
 
-  # Laptop bits
-  # Battery info; at 3% the laptop hibernates (saves everything to disk).
   services.upower = {
     enable = true;
-    percentageCritical = 5;
     percentageAction = 3;
-    criticalPowerAction = "Hibernate";
+    percentageCritical = 5;
+    usePercentageForPolicy = true;
+    criticalPowerAction = "HybridSleep";
   };
 
-  # Lid closed: suspend, and after 1 h switch to hibernate (on battery).
-  # On power: just suspend. Docked with external screens: nothing (default).
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
     HandleLidSwitchExternalPower = "suspend";
@@ -36,7 +33,6 @@
   # Hibernation resumes from the swap partition in hardware-configuration.nix.
   # Only if resume doesn't work, set it explicitly (UUID from `lsblk -f`):
   # boot.resumeDevice = "/dev/disk/by-uuid/<swap-uuid>";
-
   # Power: TLP, charging only between 75% and 80% to protect the battery.
   # Full charge once (e.g. before a trip): `sudo tlp fullcharge`.
   services.power-profiles-daemon.enable = false; # conflicts with TLP
@@ -48,7 +44,6 @@
     };
   };
   hardware.bluetooth.enable = true;
-  # services.fprintd.enable = true; # fingerprint reader, if your model has one
 
   home-manager.sharedModules = [
     # Monitors for Mango: built-in screen + your dock's screens
@@ -59,13 +54,16 @@
           "name:^eDP-1$,scale:1"
           "name:^DP-(9|1[0-3])$,width:1920,height:1200,refresh:60,scale:1.33"
         ];
-        # By direction, because the dock's names change (wraps around at the edge)
+        # By direction, so the keys also work on the laptop screen alone:
+        # Super+A/S focus the window left/right, Super+W/E swap with it.
+        # Docked, both continue onto the neighbouring monitor at the screen edge.
+        focus_cross_monitor = 1;
+        exchange_cross_monitor = 1;
         bind = [
-          "SUPER,a,focusmon,left"
-          "SUPER,s,focusmon,right"
-          # Move the window there (1: it keeps its tag number)
-          "SUPER,w,tagmon,left,1"
-          "SUPER,e,tagmon,right,1"
+          "SUPER,a,focusdir,left"
+          "SUPER,s,focusdir,right"
+          "SUPER,w,exchange_client,left"
+          "SUPER,e,exchange_client,right"
         ];
       };
     }
