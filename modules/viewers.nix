@@ -57,7 +57,6 @@
       font = "monospace 12";
       scroll-step = 50;
       zoom-step = 10;
-      # Startup behavior
       window-title-basename = true;
       adjust-open = "best-fit";
     };
@@ -66,16 +65,14 @@
   services.wpaperd = {
     enable = true;
     settings = {
+      # Every monitor (none has its own section, so all use these)
       default = {
+        path = "/home/andriberger-3/00 Asset/";
+        group = 1; # monitors change wallpaper together
         mode = "center";
         duration = "60s";
         sorting = "random";
         transition-time = 200;
-        # transition.<name> = { };
-      };
-      any = {
-        path = "/home/andriberger-3/00 Asset/";
-        group = 1;
       };
     };
   };

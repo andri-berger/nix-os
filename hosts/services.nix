@@ -40,7 +40,7 @@
       services.udiskie = {
         enable = true;
         automount = true;
-        notify = true; # mako popup on mount/unmount
+        notify = false; # no notification daemon installed
         tray = "never"; # no bar/tray yet
         settings = {
           program_options = {

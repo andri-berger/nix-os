@@ -14,8 +14,7 @@
 
   networking.hostName = hostname;
 
-  # Packages (all via services.*/hardware.*): upower, tlp, bluez,
-  # and libnotify for the battery warning
+  # Packages (all via services.*/hardware.*): upower, tlp, bluez
 
   # Laptop bits
   # Battery info; at 3% the laptop hibernates (saves everything to disk).
@@ -70,31 +69,56 @@
         ];
       };
     }
-    # Low-battery warning: checked every 2 min while logged in. At 10% or less
-    # and on battery, mako shows one notification that stays until dismissed; each
-    # check updates it (the "synchronous" hint) instead of adding another.
-    {
-      systemd.user.services.battery-warn.Service = {
-        Type = "oneshot";
-        ExecStart = pkgs.writeShellScript "battery-warn" ''
-          for bat in /sys/class/power_supply/BAT*; do
-            cap=$(cat "$bat/capacity")
-            if [ "$(cat "$bat/status")" = Discharging ] && [ "$cap" -le 10 ]; then
-              ${pkgs.libnotify}/bin/notify-send -u critical -h string:x-canonical-private-synchronous:battery "Battery low" "$cap% left"
-            fi
-          done
-        '';
-      };
-      systemd.user.timers.battery-warn = {
-        Unit.PartOf = [ "graphical-session.target" ];
-        Timer = {
-          OnActiveSec = "1min";
-          OnUnitActiveSec = "2min";
-        };
-        Install.WantedBy = [ "graphical-session.target" ];
-      };
-    }
   ];
+
+  # Low-battery warning, no notifications: at 10% or less and on battery, the
+  # keyboard backlight blinks at full brightness (the kernel's timer trigger
+  # does the blinking, so nothing keeps running).
+  # Checked every 2 min. When charging (or above 10%) the backlight returns to
+  # the level it had before. Fn+Space stops the blinking, but it starts again
+  # at the next check while the battery is still low.
+  # The shell prompt also shows the battery below 15% (modules/cli.nix).
+  boot.kernelModules = [ "ledtrig-timer" ];
+  systemd.services.battery-led = {
+    serviceConfig.Type = "oneshot";
+    script = ''
+      led=/sys/class/leds/tpacpi::kbd_backlight
+      saved=/run/battery-led.level # backlight level before the warning; exists while warning
+      low=0
+      for bat in /sys/class/power_supply/BAT*; do
+        if [ "$(cat "$bat/status")" = Discharging ] && [ "$(cat "$bat/capacity")" -le 10 ]; then
+          low=1
+        fi
+      done
+
+      blink() {
+        cat "$led/max_brightness" > "$led/brightness" # blink at full brightness
+        echo timer > "$led/trigger"
+        echo 500 > "$led/delay_on"
+        echo 500 > "$led/delay_off"
+      }
+
+      if [ "$low" = 1 ]; then
+        if [ ! -e "$saved" ]; then # warning starts
+          cat "$led/brightness" > "$saved"
+          blink
+        elif ! grep -q '\[timer\]' "$led/trigger"; then # stopped (Fn+Space): blink again
+          blink
+        fi # already blinking: leave it, so it keeps its rhythm
+      elif [ -e "$saved" ]; then # warning ends
+        echo none > "$led/trigger"
+        cat "$saved" > "$led/brightness"
+        rm "$saved"
+      fi
+    '';
+  };
+  systemd.timers.battery-led = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitActiveSec = "2min";
+    };
+  };
 
   # Set to the NixOS version you first install with; never change it afterwards.
   system.stateVersion = "26.11";

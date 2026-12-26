@@ -37,6 +37,13 @@
     enable = true;
     settings = {
       add_newline = false;
+      # Battery only when low (nothing on machines without one)
+      battery.display = [
+        {
+          threshold = 15;
+          style = "bold red";
+        }
+      ];
       # command_duration.min_time = 2000;
     };
   };
